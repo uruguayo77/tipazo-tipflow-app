@@ -1,0 +1,60 @@
+import { CommonTranslations } from "../../types";
+
+export const common: CommonTranslations = {
+  app: {
+    name: "RADAR",
+    description: "Система оповещения о безопасности",
+  },
+  actions: {
+    save: "Сохранить",
+    cancel: "Отмена",
+    delete: "Удалить",
+    edit: "Редактировать",
+    close: "Закрыть",
+    confirm: "Подтвердить",
+    back: "Назад",
+    next: "Далее",
+    retry: "Повторить",
+    search: "Поиск",
+    filter: "Фильтр",
+    clear: "Очистить",
+    refresh: "Обновить",
+    more: "Ещё",
+    less: "Меньше",
+    view: "Просмотр",
+    share: "Поделиться",
+  },
+  status: {
+    loading: "Загрузка...",
+    error: "Ошибка",
+    success: "Успешно",
+    warning: "Предупреждение",
+    info: "Информация",
+  },
+  errors: {
+    general: "Что-то пошло не так",
+    network: "Ошибка сети",
+    notFound: "Не найдено",
+    unauthorized: "Нет доступа",
+    forbidden: "Доступ запрещен",
+    validation: "Ошибка валидации",
+  },
+  time: {
+    now: "Сейчас",
+    today: "Сегодня",
+    yesterday: "Вчера",
+    tomorrow: "Завтра",
+    minutes: "мин.",
+    hours: "ч.",
+    days: "дн.",
+    weeks: "нед.",
+    months: "мес.",
+    years: "г.",
+  },
+  notifications: {
+    success: "Успешно выполнено",
+    error: "Произошла ошибка",
+    info: "Информация",
+    warning: "Предупреждение",
+  }
+}; 

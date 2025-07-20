@@ -1,0 +1,566 @@
+/* Мобильные оптимизации */
+@import './styles/mobile-optimized.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. */
+
+@layer base {
+  :root {
+    --background: 207 14% 12%;
+    --foreground: 0 0% 100%;
+
+    --card: 207 14% 15%;
+    --card-foreground: 0 0% 100%;
+
+    --popover: 207 14% 15%;
+    --popover-foreground: 0 0% 100%;
+
+    --primary: 0 85% 60%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 207 14% 15%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 207 14% 15%;
+    --muted-foreground: 0 0% 100%;
+
+    --accent: 207 14% 15%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 85% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 207 14% 20%;
+    --input: 207 14% 20%;
+    --ring: 207 14% 20%;
+
+    --radius: 0.5rem;
+  }
+  .theme {
+    --animate-ripple: ripple var(--duration,2s) ease calc(var(--i, 0)*.2s) infinite;
+    --animate-aurora: aurora 8s ease-in-out infinite alternate;
+    --animate-shimmer-slide: shimmer-slide var(--speed) ease-in-out infinite alternate;
+    --animate-spin-around: spin-around calc(var(--speed) * 2) infinite linear;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-dark text-foreground;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  }
+
+  /* Smooth scrolling для мобильных */
+  html {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Стили для мобильных устройств */
+  @media (max-width: 768px) {
+    body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+  }
+}
+
+/* Кастомные утилиты */
+@layer utilities {
+  .text-shadow {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  }
+
+  .glass-effect {
+    backdrop-filter: blur(10px);
+    background: rgba(0, 0, 0, 0.7);
+  }
+}
+
+/* Анимация вибрации для кнопки heatmap */
+@keyframes vibrate {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  10% { transform: translate(-1px, -1px) rotate(-1deg); }
+  20% { transform: translate(-2px, 0px) rotate(1deg); }
+  30% { transform: translate(2px, 1px) rotate(0deg); }
+  40% { transform: translate(1px, -1px) rotate(1deg); }
+  50% { transform: translate(-1px, 1px) rotate(-1deg); }
+  60% { transform: translate(-2px, 1px) rotate(0deg); }
+  70% { transform: translate(2px, 1px) rotate(-1deg); }
+  80% { transform: translate(-1px, -1px) rotate(1deg); }
+  90% { transform: translate(1px, 1px) rotate(0deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* Анимация светофора для кнопки traffic */
+@keyframes traffic-light-sequence {
+  0% { background-color: #dc2626; border-color: #dc2626; } /* Красный */
+  33% { background-color: #f59e0b; border-color: #f59e0b; } /* Желтый */
+  66% { background-color: #10b981; border-color: #10b981; } /* Зеленый */
+  90% { background-color: #10b981; border-color: #10b981; } /* Зеленый держится */
+  100% { background-color: #374151; border-color: #6b7280; } /* Обычный цвет */
+}
+
+/* Класс для анимации светофора */
+.traffic-light-animation {
+  animation: traffic-light-sequence 3s ease-in-out forwards;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@theme inline {
+  @keyframes ripple {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    }
+  50% {
+    transform: translate(-50%, -50%) scale(0.9);
+    }
+  }
+  @keyframes aurora {
+  0% {
+    background-position: 0% 50%;
+    transform: rotate(-5deg) scale(0.9);
+    }
+  25% {
+    background-position: 50% 100%;
+    transform: rotate(5deg) scale(1.1);
+    }
+  50% {
+    background-position: 100% 50%;
+    transform: rotate(-3deg) scale(0.95);
+    }
+  75% {
+    background-position: 50% 0%;
+    transform: rotate(3deg) scale(1.05);
+    }
+  100% {
+    background-position: 0% 50%;
+    transform: rotate(-5deg) scale(0.9);
+    }
+  }
+  @keyframes shimmer-slide {
+  to {
+    transform: translate(calc(100cqw - 100%), 0);
+    }
+  }
+  @keyframes spin-around {
+  0% {
+    transform: translateZ(0) rotate(0);
+    }
+  15%, 35% {
+    transform: translateZ(0) rotate(90deg);
+    }
+  65%, 85% {
+    transform: translateZ(0) rotate(270deg);
+    }
+  100% {
+    transform: translateZ(0) rotate(360deg);
+    }
+  }
+}
+
+/* Кастомный скроллбар для чата */
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+.scrollbar-thumb-white\/20::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+.scrollbar-track-transparent::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Скрытие скроллбара для горизонтальной прокрутки */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* Internet Explorer 10+ */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;  /* Safari and Chrome */
+}
+
+/* Адаптивные стили для табов */
+.tabs-container {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0 1rem;
+}
+
+/* Стили для TabsList */
+.tabs-container .tabs-list {
+  display: flex;
+  width: 100%;
+  gap: 0.25rem;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.tab-trigger {
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1 1 auto;
+  max-width: calc(25% - 0.5rem);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: keep-all;
+}
+
+/* Адаптивность для разных размеров экрана */
+@media (max-width: 640px) {
+  .tab-trigger {
+    max-width: calc(33.333% - 0.5rem);
+    font-size: 0.75rem;
+    padding: 0.375rem 0.5rem;
+    gap: 0.25rem;
+  }
+  
+  .tab-trigger svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  
+  .tab-trigger .badge {
+    font-size: 0.75rem;
+    padding: 0.125rem 0.375rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .tab-trigger {
+    max-width: calc(50% - 0.5rem);
+    font-size: 0.7rem;
+    padding: 0.25rem 0.375rem;
+    gap: 0.25rem;
+    min-width: 4rem;
+  }
+  
+  .tab-trigger svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  
+  .tab-trigger .badge {
+    font-size: 0.625rem;
+    padding: 0.125rem 0.25rem;
+  }
+  
+  .tab-trigger span {
+    max-width: 2.5rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .tab-trigger {
+    max-width: calc(100% - 0.5rem);
+    justify-content: center;
+    font-size: 0.75rem;
+    padding: 0.375rem 0.5rem;
+  }
+  
+  .tab-trigger .badge {
+    font-size: 0.625rem;
+    padding: 0.125rem 0.25rem;
+  }
+}
+
+/* Дополнительные стили для очень маленьких экранов */
+@media (max-width: 320px) {
+  .tabs-container {
+    padding: 0 0.5rem;
+  }
+  
+  .tab-trigger {
+    padding: 0.25rem;
+    min-width: 3rem;
+    font-size: 0.65rem;
+  }
+  
+  .tab-trigger span {
+    max-width: 2rem;
+  }
+  
+  .tab-trigger .badge {
+    font-size: 0.5rem;
+    padding: 0.125rem 0.125rem;
+  }
+}
+
+/* Анимация Semipolar Spinner */
+.semipolar-spinner, .semipolar-spinner * {
+  box-sizing: border-box;
+}
+
+.semipolar-spinner {
+  height: 65px;
+  width: 65px;
+  position: relative;
+}
+
+.semipolar-spinner .ring {
+  border-radius: 50%;
+  position: absolute;
+  border: calc(65px * 0.05) solid transparent;
+  border-top-color: #ffffff;
+  border-left-color: #ffffff;
+  animation: semipolar-spinner-animation 2s infinite;
+}
+
+.semipolar-spinner .ring:nth-child(1) {
+  height: calc(65px - 65px * 0.2 * 0);
+  width: calc(65px - 65px * 0.2 * 0);
+  top: calc(65px * 0.1 * 0);
+  left: calc(65px * 0.1 * 0);
+  animation-delay: calc(2000ms * 0.1 * 4);
+  z-index: 5;
+}
+
+.semipolar-spinner .ring:nth-child(2) {
+  height: calc(65px - 65px * 0.2 * 1);
+  width: calc(65px - 65px * 0.2 * 1);
+  top: calc(65px * 0.1 * 1);
+  left: calc(65px * 0.1 * 1);
+  animation-delay: calc(2000ms * 0.1 * 3);
+  z-index: 4;
+}
+
+.semipolar-spinner .ring:nth-child(3) {
+  height: calc(65px - 65px * 0.2 * 2);
+  width: calc(65px - 65px * 0.2 * 2);
+  top: calc(65px * 0.1 * 2);
+  left: calc(65px * 0.1 * 2);
+  animation-delay: calc(2000ms * 0.1 * 2);
+  z-index: 3;
+}
+
+.semipolar-spinner .ring:nth-child(4) {
+  height: calc(65px - 65px * 0.2 * 3);
+  width: calc(65px - 65px * 0.2 * 3);
+  top: calc(65px * 0.1 * 3);
+  left: calc(65px * 0.1 * 3);
+  animation-delay: calc(2000ms * 0.1 * 1);
+  z-index: 2;
+}
+
+.semipolar-spinner .ring:nth-child(5) {
+  height: calc(65px - 65px * 0.2 * 4);
+  width: calc(65px - 65px * 0.2 * 4);
+  top: calc(65px * 0.1 * 4);
+  left: calc(65px * 0.1 * 4);
+  animation-delay: calc(2000ms * 0.1 * 0);
+  z-index: 1;
+}
+
+@keyframes semipolar-spinner-animation {
+  50% {
+    transform: rotate(360deg) scale(0.7);
+  }
+}
+
+/* Глобальные стили скроллбара для всех элементов */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Для Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+/* Анимации для мини-карты */
+@keyframes pulse-delay {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+.animation-delay-150 {
+  animation-delay: 150ms;
+}
+
+.animation-delay-300 {
+  animation-delay: 300ms;
+}
+
+/* Улучшенная анимация пульса для точки на карте */
+@keyframes location-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.animate-location-pulse {
+  animation: location-pulse 2s infinite;
+}
+
+/* Анимация появления мини-карты */
+@keyframes minimap-appear {
+  0% {
+    opacity: 0;
+    transform: scale(0.8) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Onboarding pulse animation */
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.2;
+  }
+}
+
+.animate-minimap-appear {
+  animation: minimap-appear 0.3s ease-out forwards;
+}
+
+/* Incident Types Menu Styling */
+.incident-types-menu {
+  background: rgba(15, 15, 15, 0.7) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 8px !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.incident-types-menu .incident-type-item {
+  color: rgba(255, 255, 255, 0.8) !important;
+  font-size: 0.875rem !important;
+}
+
+/* Geolocation Control - Fix Orange Color */
+.mapboxgl-ctrl-geolocate {
+  background: rgba(15, 15, 15, 0.7) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+.mapboxgl-ctrl-geolocate .mapboxgl-ctrl-icon {
+  background-color: rgba(255, 255, 255, 0.237) !important;
+  border-radius: 4px !important;
+  filter: none !important;
+}
+
+.mapboxgl-ctrl-geolocate:hover .mapboxgl-ctrl-icon {
+  background-color: rgb(127, 65, 65) !important;
+}
+
+/* Remove orange color from geolocation states */
+.mapboxgl-ctrl-geolocate:not(.mapboxgl-ctrl-geolocate-active):not(.mapboxgl-ctrl-geolocate-active-error) .mapboxgl-ctrl-icon {
+  background-color: rgba(255, 255, 255, 0.278) !important;
+}
+
+.mapboxgl-ctrl-geolocate.mapboxgl-ctrl-geolocate-active .mapboxgl-ctrl-icon {
+  background-color: rgba(255, 255, 255, 0) !important;
+}
+
+.mapboxgl-ctrl-geolocate.mapboxgl-ctrl-geolocate-active-error .mapboxgl-ctrl-icon {
+  background-color: rgba(239, 68, 68, 0.9) !important;
+}
+
+/* Custom Map Controls (Info, History buttons) */
+.map-control-button {
+  background: rgba(15, 15, 15, 0.7) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+  transition: all 0.2s ease !important;
+}
+
+.map-control-button:hover {
+  background: rgba(139, 79, 79, 0.1) !important;
+  color: rgba(255, 255, 255, 1) !important;
+}
+
+/* Анимация для пульсирующего маркера местоположения пользователя */
+@keyframes userLocationPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}

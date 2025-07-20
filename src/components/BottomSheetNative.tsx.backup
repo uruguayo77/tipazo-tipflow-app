@@ -1,0 +1,307 @@
+import React, { useRef, useCallback, useState, useEffect, useMemo } from 'react';
+
+interface BottomSheetNativeProps {
+  children: React.ReactNode;
+  isOpen: boolean;
+  onToggle: () => void;
+  minHeight?: number; // в vh
+  maxHeight?: number; // в vh
+  defaultHeight?: number; // в vh
+  className?: string;
+}
+
+const BottomSheetNative: React.FC<BottomSheetNativeProps> = ({
+  children,
+  isOpen,
+  onToggle,
+  minHeight = 25,
+  maxHeight = 80,
+  defaultHeight = 50,
+  className = ''
+}) => {
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const [currentHeight, setCurrentHeight] = useState(defaultHeight);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  
+  // Данные для отслеживания касания
+  const touchDataRef = useRef({
+    startY: 0,
+    startHeight: 0,
+    lastY: 0,
+    lastTime: 0,
+    velocity: 0,
+    isActive: false
+  });
+
+  // Snap points
+  const snapPoints = useMemo(() => [minHeight, defaultHeight, maxHeight], [minHeight, defaultHeight, maxHeight]);
+
+  // Функция для запуска CSS анимации
+  const animateToHeight = useCallback((targetHeight: number, duration = 300) => {
+    if (!sheetRef.current) return;
+    
+    setIsTransitioning(true);
+    const sheet = sheetRef.current;
+    
+    // Используем CSS transition для плавности
+    sheet.style.transition = `height ${duration}ms cubic-bezier(0.25, 0.8, 0.25, 1)`;
+    sheet.style.height = `${targetHeight}vh`;
+    
+    setTimeout(() => {
+      setIsTransitioning(false);
+      if (sheet) {
+        sheet.style.transition = '';
+      }
+      setCurrentHeight(targetHeight);
+    }, duration);
+  }, []);
+
+  // Поиск ближайшей точки привязки
+  const findNearestSnapPoint = useCallback((height: number, velocity: number = 0) => {
+    const velocityThreshold = 2; // пикселей в миллисекунду
+    
+    if (Math.abs(velocity) > velocityThreshold) {
+      if (velocity > 0) {
+        // Движение вниз
+        return height < defaultHeight ? minHeight : defaultHeight;
+      } else {
+        // Движение вверх
+        return height > defaultHeight ? maxHeight : defaultHeight;
+      }
+    }
+
+    return snapPoints.reduce((nearest, point) =>
+      Math.abs(height - point) < Math.abs(height - nearest) ? point : nearest
+    );
+  }, [snapPoints, defaultHeight, minHeight, maxHeight]);
+
+  // Обработчик начала касания
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    e.preventDefault();
+    
+    const touch = e.touches[0];
+    const now = Date.now();
+    
+    touchDataRef.current = {
+      startY: touch.clientY,
+      startHeight: currentHeight,
+      lastY: touch.clientY,
+      lastTime: now,
+      velocity: 0,
+      isActive: true
+    };
+    
+    setIsDragging(true);
+    
+    // Отключаем CSS transition во время перетаскивания
+    if (sheetRef.current) {
+      sheetRef.current.style.transition = 'none';
+    }
+  }, [currentHeight]);
+
+  // Обработчик движения касания
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    if (!touchDataRef.current.isActive || !sheetRef.current) return;
+    
+    e.preventDefault();
+    
+    const touch = e.touches[0];
+    const now = Date.now();
+    const deltaY = touchDataRef.current.startY - touch.clientY;
+    const vh = window.innerHeight / 100;
+    const deltaPercent = deltaY / vh;
+    
+    // Вычисляем скорость
+    const timeDiff = now - touchDataRef.current.lastTime;
+    if (timeDiff > 0) {
+      const velocityY = (touch.clientY - touchDataRef.current.lastY) / timeDiff;
+      touchDataRef.current.velocity = velocityY;
+    }
+    
+    touchDataRef.current.lastY = touch.clientY;
+    touchDataRef.current.lastTime = now;
+    
+    let newHeight = touchDataRef.current.startHeight + deltaPercent;
+    
+    // Эластичность на краях
+    if (newHeight < minHeight) {
+      const overshoot = minHeight - newHeight;
+      newHeight = minHeight - (overshoot * 0.3);
+    } else if (newHeight > maxHeight) {
+      const overshoot = newHeight - maxHeight;
+      newHeight = maxHeight + (overshoot * 0.3);
+    }
+    
+    // Применяем изменения напрямую для максимальной производительности
+    sheetRef.current.style.height = `${newHeight}vh`;
+    setCurrentHeight(newHeight);
+  }, [minHeight, maxHeight]);
+
+  // Обработчик окончания касания
+  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
+    if (!touchDataRef.current.isActive) return;
+    
+    e.preventDefault();
+    
+    const velocity = touchDataRef.current.velocity;
+    const targetHeight = findNearestSnapPoint(currentHeight, velocity);
+    
+    touchDataRef.current.isActive = false;
+    setIsDragging(false);
+    
+    // Анимируем к целевой позиции
+    animateToHeight(targetHeight, 250);
+  }, [currentHeight, findNearestSnapPoint, animateToHeight]);
+
+  // Обработчики мыши для десктопа
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    
+    const now = Date.now();
+    
+    touchDataRef.current = {
+      startY: e.clientY,
+      startHeight: currentHeight,
+      lastY: e.clientY,
+      lastTime: now,
+      velocity: 0,
+      isActive: true
+    };
+    
+    setIsDragging(true);
+    
+    if (sheetRef.current) {
+      sheetRef.current.style.transition = 'none';
+    }
+  }, [currentHeight]);
+
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    if (!touchDataRef.current.isActive || !sheetRef.current) return;
+    
+    const now = Date.now();
+    const deltaY = touchDataRef.current.startY - e.clientY;
+    const vh = window.innerHeight / 100;
+    const deltaPercent = deltaY / vh;
+    
+    // Вычисляем скорость
+    const timeDiff = now - touchDataRef.current.lastTime;
+    if (timeDiff > 0) {
+      const velocityY = (e.clientY - touchDataRef.current.lastY) / timeDiff;
+      touchDataRef.current.velocity = velocityY;
+    }
+    
+    touchDataRef.current.lastY = e.clientY;
+    touchDataRef.current.lastTime = now;
+    
+    let newHeight = touchDataRef.current.startHeight + deltaPercent;
+    
+    // Эластичность
+    if (newHeight < minHeight) {
+      const overshoot = minHeight - newHeight;
+      newHeight = minHeight - (overshoot * 0.3);
+    } else if (newHeight > maxHeight) {
+      const overshoot = newHeight - maxHeight;
+      newHeight = maxHeight + (overshoot * 0.3);
+    }
+    
+    sheetRef.current.style.height = `${newHeight}vh`;
+    setCurrentHeight(newHeight);
+  }, [minHeight, maxHeight]);
+
+  const handleMouseUp = useCallback(() => {
+    if (!touchDataRef.current.isActive) return;
+    
+    const velocity = touchDataRef.current.velocity;
+    const targetHeight = findNearestSnapPoint(currentHeight, velocity);
+    
+    touchDataRef.current.isActive = false;
+    setIsDragging(false);
+    
+    animateToHeight(targetHeight, 250);
+  }, [currentHeight, findNearestSnapPoint, animateToHeight]);
+
+  // Глобальные обработчики мыши
+  useEffect(() => {
+    if (isDragging) {
+      document.addEventListener('mousemove', handleMouseMove, { passive: false });
+      document.addEventListener('mouseup', handleMouseUp);
+      
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+  }, [isDragging, handleMouseMove, handleMouseUp]);
+
+  // Эффект изменения состояния isOpen
+  useEffect(() => {
+    const targetHeight = isOpen ? defaultHeight : minHeight;
+    if (targetHeight !== currentHeight) {
+      animateToHeight(targetHeight);
+    }
+  }, [isOpen, defaultHeight, minHeight, currentHeight, animateToHeight]);
+
+  return (
+    <div
+      ref={sheetRef}
+      className={`fixed bottom-0 left-0 right-0 bg-card/90 backdrop-blur-sm border-t border-border z-10 rounded-t-3xl shadow-2xl ${className}`}
+      style={{
+        height: `${currentHeight}vh`,
+        willChange: isDragging ? 'height' : 'auto',
+        // GPU оптимизации
+        backfaceVisibility: 'hidden',
+        perspective: 1000,
+        WebkitBackfaceVisibility: 'hidden',
+        WebkitPerspective: 1000,
+        transform: 'translateZ(0)', // Принудительное GPU ускорение
+      }}
+    >
+      {/* Drag Handle */}
+      <div
+        className="w-full py-4 cursor-grab active:cursor-grabbing rounded-t-3xl flex justify-center items-center select-none"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onMouseDown={handleMouseDown}
+        style={{ 
+          touchAction: 'none',
+          userSelect: 'none',
+          WebkitUserSelect: 'none'
+        }}
+      >
+        <div className="transform -rotate-45 transition-transform duration-200 hover:scale-110">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <g clipPath="url(#clip0_4418_4043)">
+              <path d="M19.72 14.9004C18.44 16.3404 16.57 17.2504 14.5 17.2504H3.5" stroke="#fff" strokeWidth="1.5" strokeMiterlimit="10" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M9.5 3.25H14.5C18.35 3.25 21.5 6.4 21.5 10.25" stroke="#fff" strokeWidth="1.5" strokeMiterlimit="10" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M3.16992 6.75H13.8099C15.8399 6.75 17.4999 8.41 17.4999 10.44C17.4999 12.47 15.8399 14.13 13.8099 14.13H7.99994" stroke="#fff" strokeWidth="1.5" strokeMiterlimit="10" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M8.5 10.75H5.5" stroke="#fff" strokeWidth="1.5" strokeMiterlimit="10" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M6.5 20.75H2.5" stroke="#fff" strokeWidth="1.5" strokeMiterlimit="10" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
+            <defs>
+              <clipPath id="clip0_4418_4043">
+                <rect width="24" height="24" fill="white"/>
+              </clipPath>
+            </defs>
+          </svg>
+        </div>
+      </div>
+      
+      {/* Содержимое */}
+      <div 
+        className="px-4 py-2 overflow-y-auto"
+        style={{ 
+          height: 'calc(100% - 64px)',
+          WebkitOverflowScrolling: 'touch',
+          overscrollBehavior: 'contain',
+          touchAction: 'pan-y' // Разрешаем только вертикальный скролл
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+};
+
+export default BottomSheetNative; 

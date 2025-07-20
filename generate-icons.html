@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Icon Generator</title>
+</head>
+<body>
+    <div id="controls">
+        <button onclick="generateAllIcons()">Generate All Icons</button>
+        <button onclick="downloadAll()">Download All</button>
+    </div>
+    <div id="preview"></div>
+
+    <script>
+        const iconSVG = 'https://i.ibb.co/8gkH0YVv/play-store-512.png';
+
+        const sizes = {
+            'mipmap-mdpi': 48,
+            'mipmap-hdpi': 72,
+            'mipmap-xhdpi': 96,
+            'mipmap-xxhdpi': 144,
+            'mipmap-xxxhdpi': 192
+        };
+
+        async function generateIcon(size) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = size;
+            canvas.height = size;
+
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            
+            return new Promise((resolve, reject) => {
+                img.onload = () => {
+                    ctx.drawImage(img, 0, 0, size, size);
+                    resolve(canvas.toDataURL('image/png'));
+                };
+                img.onerror = reject;
+                img.src = iconSVG;
+            });
+        }
+
+        async function generateAllIcons() {
+            const preview = document.getElementById('preview');
+            preview.innerHTML = '';
+
+            for (const [folder, size] of Object.entries(sizes)) {
+                const dataUrl = await generateIcon(size);
+                
+                const container = document.createElement('div');
+                container.style.marginBottom = '20px';
+                
+                const label = document.createElement('p');
+                label.textContent = `${folder} (${size}x${size})`;
+                
+                const img = document.createElement('img');
+                img.src = dataUrl;
+                img.style.border = '1px solid black';
+                
+                container.appendChild(label);
+                container.appendChild(img);
+                preview.appendChild(container);
+            }
+        }
+
+        function downloadAll() {
+            const links = document.querySelectorAll('#preview img');
+            links.forEach((img, index) => {
+                const folder = Object.keys(sizes)[index];
+                const link = document.createElement('a');
+                link.download = `ic_launcher.png`;
+                link.href = img.src;
+                link.click();
+            });
+        }
+    </script>
+</body>
+</html> 

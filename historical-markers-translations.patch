@@ -1,0 +1,37 @@
+// Переводы для исторических маркеров - добавить в LanguageContext.tsx
+
+// Английская секция (после строки "high: 'High',"):
+    
+    // Historical Markers
+    typeLabel: 'Type',
+    dateLabel: 'Date',
+    theft: 'Theft',
+    assault: 'Assault',
+    vandalism: 'Vandalism',
+    suspicious: 'Suspicious Activity',
+    traffic_accident: 'Traffic Accident',
+    other: 'Other',
+
+// Испанская секция (после строки "high: 'High',"):
+    
+    // Historical Markers
+    typeLabel: 'Tipo',
+    dateLabel: 'Fecha',
+    theft: 'Robo',
+    assault: 'Asalto',
+    vandalism: 'Vandalismo',
+    suspicious: 'Actividad Sospechosa',
+    traffic_accident: 'Accidente de Tráfico',
+    other: 'Otro',
+
+// Русская секция (после строки "high: 'High',"):
+    
+    // Historical Markers
+    typeLabel: 'Тип',
+    dateLabel: 'Дата',
+    theft: 'Кража',
+    assault: 'Нападение',
+    vandalism: 'Вандализм',
+    suspicious: 'Подозрительная активность',
+    traffic_accident: 'ДТП',
+    other: 'Другое', 

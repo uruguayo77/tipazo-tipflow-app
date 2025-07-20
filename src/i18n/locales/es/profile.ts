@@ -1,0 +1,80 @@
+import { ProfileTranslations } from "../../types";
+
+export const profile: ProfileTranslations = {
+  title: "Perfil",
+  personalInfo: {
+    name: "Nombre",
+    email: "Email",
+    phone: "Teléfono",
+    location: "Ubicación",
+    bio: "Biografía",
+  },
+  settings: {
+    title: "Ajustes",
+    notifications: "Notificaciones",
+    language: "Idioma",
+    theme: "Tema",
+    privacy: "Privacidad",
+  },
+  security: {
+    title: "Seguridad",
+    changePassword: "Cambiar contraseña",
+    twoFactor: "Autenticación de dos factores",
+    sessions: "Sesiones activas",
+  },
+  preferences: {
+    title: "Preferencias",
+    radius: "Radio de alertas",
+    units: "Unidades",
+    autoLocation: "Ubicación automática",
+  },
+  stats: {
+    title: "Estadísticas",
+    reportsCreated: "Reportes creados",
+    reportsVerified: "Reportes verificados",
+    reputation: "Reputación",
+    level: "Nivel",
+  },
+  actions: {
+    edit: "Editar perfil",
+    save: "Guardar cambios",
+    cancel: "Cancelar",
+    logout: "Cerrar sesión",
+    delete: "Eliminar cuenta",
+  },
+  validation: {
+    nameRequired: "Nombre requerido",
+    emailInvalid: "Email inválido",
+    phoneInvalid: "Teléfono inválido",
+    bioTooLong: "Biografía demasiado larga",
+  },
+  badges: {
+    title: "Insignias",
+    new: "Nuevo",
+    verified: "Verificado",
+    trusted: "Confiable",
+    expert: "Experto",
+    moderator: "Moderador",
+    admin: "Administrador",
+  },
+  roles: {
+    user: "Usuario",
+    moderator: "Moderador",
+    admin: "Administrador",
+    superAdmin: "Super Administrador",
+  },
+  
+  // Username
+  username: "Nombre de usuario",
+  usernameEdit: "Editar nombre de usuario",
+  usernameEditTitle: "Cambiar nombre de usuario",
+  usernameEditDescription: "Elige un nombre de usuario único (3-20 caracteres, solo letras, números y guión bajo)",
+  usernameLabel: "Nombre de usuario",
+  usernamePlaceholder: "Ingresa nombre de usuario...",
+  usernameAlreadyTaken: "Este nombre de usuario ya está en uso. Por favor, elige otro.",
+  usernameInvalid: "Formato de nombre de usuario inválido. Usa solo letras, números y guión bajo.",
+  usernameUpdated: "¡Nombre de usuario actualizado con éxito!",
+  usernameSave: "Guardar",
+  usernameCancel: "Cancelar",
+  noBioYet: "Aún no se ha añadido biografía...",
+}; 

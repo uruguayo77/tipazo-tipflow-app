@@ -1,0 +1,60 @@
+# Исправления для переводов всплывающего окна исторических инцидентов
+
+## Что нужно добавить в src/contexts/LanguageContext.tsx
+
+### В английскую секцию (en) после строки `added_on: 'Added on',`:
+
+```typescript
+    // Historical incident popup labels
+    typeLabel: 'Type',
+    dateLabel: 'Date',
+    
+    // Incident types for historical markers
+    other: 'Other',
+    theft: 'Theft',
+    assault: 'Assault',
+    vandalism: 'Vandalism',
+    suspicious: 'Suspicious Activity',
+    traffic_accident: 'Traffic Accident',
+```
+
+### В испанскую секцию (es) после строки `added_on: 'Agregado el',`:
+
+```typescript
+    // Historical incident popup labels
+    typeLabel: 'Tipo',
+    dateLabel: 'Fecha',
+    
+    // Incident types for historical markers
+    other: 'Otro',
+    theft: 'Robo',
+    assault: 'Asalto',
+    vandalism: 'Vandalismo',
+    suspicious: 'Actividad Sospechosa',
+    traffic_accident: 'Accidente de Tráfico',
+```
+
+### В русскую секцию (ru) после строки `added_on: 'Добавлено',`:
+
+```typescript
+    // Historical incident popup labels
+    typeLabel: 'Тип',
+    dateLabel: 'Дата',
+    
+    // Incident types for historical markers
+    other: 'Другое',
+    theft: 'Кража',
+    assault: 'Нападение',
+    vandalism: 'Вандализм',
+    suspicious: 'Подозрительная активность',
+    traffic_accident: 'ДТП',
+```
+
+## Инструкции:
+
+1. Откройте файл `src/contexts/LanguageContext.tsx`
+2. Найдите каждую из трех секций языков (en, es, ru)
+3. Добавьте соответствующие переводы после указанных строк
+4. Сохраните файл
+
+После этого всплывающие окна будут корректно отображать переведенные метки и типы инцидентов. 

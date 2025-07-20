@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "supabase": {
+      "command": "npx",
+      "args": [
+        "@supabase/mcp-server-supabase",
+        "--read-only",
+        "--project-ref=vqxdqcqseawmvfmayoib"
+      ],
+      "env": {
+        "SUPABASE_ACCESS_TOKEN": "sbp_a67eef767c8cae36d8105ed3e905d71a03f9011d"
+      }
+    },
+    "firebase": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@gthumb/firebase-mcp@latest"
+      ],
+      "env": {
+        "FIREBASE_PROJECT_ID": "radar-31017",
+        "SERVICE_ACCOUNT_KEY_PATH": "./firebase-service-account.json",
+        "GOOGLE_APPLICATION_CREDENTIALS": "./firebase-service-account.json"
+      }
+    }
+  }
+} 

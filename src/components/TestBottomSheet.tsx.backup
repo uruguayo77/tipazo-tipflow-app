@@ -1,0 +1,117 @@
+import React, { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import BottomSheetNative from './BottomSheetNative';
+import BottomSheetOptimized from './BottomSheetOptimized';
+import BottomSheetFramer from './BottomSheetFramer';
+
+const TestBottomSheet: React.FC = () => {
+  const [isOpen, setIsOpen] = useState(true);
+  const [currentSheet, setCurrentSheet] = useState<'native' | 'spring' | 'framer'>('native');
+
+  const testContent = (
+    <div className="space-y-4">
+      <div className="p-4 bg-white/5 rounded-xl">
+        <h2 className="text-lg font-bold text-white mb-2">🚀 Тестирование оптимизированной шторки</h2>
+        <p className="text-white/70 text-sm">
+          Это демонстрация трех вариантов максимально оптимизированной шторки для мобильных устройств
+        </p>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant={currentSheet === 'native' ? "default" : "outline"}
+          size="sm"
+          onClick={() => setCurrentSheet('native')}
+          className="text-xs"
+        >
+          Native (Рекомендуется)
+        </Button>
+        <Button
+          variant={currentSheet === 'spring' ? "default" : "outline"}
+          size="sm"
+          onClick={() => setCurrentSheet('spring')}
+          className="text-xs"
+        >
+          React Spring
+        </Button>
+        <Button
+          variant={currentSheet === 'framer' ? "default" : "outline"}
+          size="sm"
+          onClick={() => setCurrentSheet('framer')}
+          className="text-xs"
+        >
+          Framer Motion
+        </Button>
+      </div>
+
+      <div className="space-y-2">
+        {Array.from({ length: 10 }, (_, i) => (
+          <div key={i} className="p-3 bg-white/10 rounded-lg">
+            <div className="flex items-center justify-between">
+              <span className="text-white text-sm">Тестовый элемент {i + 1}</span>
+              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="fixed inset-0 bg-black flex items-center justify-center">
+      <div className="text-center text-white p-8">
+        <h1 className="text-2xl font-bold mb-4">Выберите версию шторки для тестирования</h1>
+        <p className="text-white/70 mb-6">Попробуйте свайп на мобильном устройстве</p>
+        
+        <div className="flex gap-4 justify-center mb-8">
+          <Button onClick={() => setIsOpen(!isOpen)}>
+            {isOpen ? 'Закрыть' : 'Открыть'} шторку
+          </Button>
+        </div>
+
+        <div className="text-sm text-white/50">
+          Текущая версия: <strong>{currentSheet}</strong>
+        </div>
+      </div>
+
+      {/* Отображаем выбранную версию */}
+      {currentSheet === 'native' && (
+        <BottomSheetNative
+          isOpen={isOpen}
+          onToggle={() => setIsOpen(!isOpen)}
+          minHeight={25}
+          maxHeight={80}
+          defaultHeight={50}
+        >
+          {testContent}
+        </BottomSheetNative>
+      )}
+
+      {currentSheet === 'spring' && (
+        <BottomSheetOptimized
+          isOpen={isOpen}
+          onToggle={() => setIsOpen(!isOpen)}
+          minHeight={25}
+          maxHeight={80}
+          defaultHeight={50}
+        >
+          {testContent}
+        </BottomSheetOptimized>
+      )}
+
+      {currentSheet === 'framer' && (
+        <BottomSheetFramer
+          isOpen={isOpen}
+          onToggle={() => setIsOpen(!isOpen)}
+          minHeight={25}
+          maxHeight={80}
+          defaultHeight={50}
+        >
+          {testContent}
+        </BottomSheetFramer>
+      )}
+    </div>
+  );
+};
+
+export default TestBottomSheet; 

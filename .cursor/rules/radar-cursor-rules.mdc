@@ -1,0 +1,14 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+Do not rename or relabel any UI buttons unless specifically instructed to do so.
+
+Do not infer or assume that other labels should also be changed based on similar context or naming structure.
+
+Apply changes strictly and only to the elements identified in the prompt (e.g., by name, location, or screen).
+
+Maintain all other button names, values, or variables exactly as they were unless explicitly stated otherwise.
+
+Do not add any images or duplicate them untill this information is not mentioned in the promtp. 

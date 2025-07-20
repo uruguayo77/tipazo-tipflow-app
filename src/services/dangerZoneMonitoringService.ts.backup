@@ -1,0 +1,506 @@
+import { supabase } from '../integrations/supabase/client';
+import { PushNotificationService, LocalNotification } from './pushNotificationService';
+import { DangerZoneTranslations } from '../i18n/utils/translations';
+import * as turf from '@turf/turf';
+import { getCurrentUserId } from './authService';
+
+interface Barrio {
+  id: number;
+  name: string;
+  risk_level: number;
+  geometry: any;
+  is_danger_zone: boolean;
+}
+
+interface UserLocation {
+  lat: number;
+  lng: number;
+}
+
+export class DangerZoneMonitoringService {
+  private static instance: DangerZoneMonitoringService;
+  private pushService: PushNotificationService;
+  private barrios: Barrio[] = [];
+  private lastUserLocation: UserLocation | null = null;
+  private notifiedZones: Set<string> = new Set(); // Для предотвращения спама уведомлений
+  private lastNotificationTime: Map<string, number> = new Map(); // Время последнего уведомления для каждой зоны
+  private proximityThreshold = 1000; // метров - порог приближения к зоне
+  private isMonitoring = false;
+  private monitoringInterval: NodeJS.Timeout | null = null;
+  private lastTier: Map<string, string> = new Map(); // zoneKey -> current tier
+
+  private constructor() {
+    this.pushService = PushNotificationService.getInstance();
+    this.loadBarrios();
+  }
+
+  public static getInstance(): DangerZoneMonitoringService {
+    if (!DangerZoneMonitoringService.instance) {
+      DangerZoneMonitoringService.instance = new DangerZoneMonitoringService();
+    }
+    return DangerZoneMonitoringService.instance;
+  }
+
+  // Загружаем список баррио (районов) из базы данных
+  private async loadBarrios(): Promise<void> {
+    try {
+      const { data, error } = await supabase
+        .from('barrios')
+        .select('id, name, risk_level, geometry, is_danger_zone')
+        .eq('is_danger_zone', true);
+
+      if (error) {
+        console.error('❌ Error loading barrios:', error);
+        return;
+      }
+
+      if (data) {
+        this.barrios = data;
+        console.log(`🗺️ Loaded ${this.barrios.length} danger zones for monitoring`);
+      }
+    } catch (error) {
+      console.error('❌ Exception loading barrios:', error);
+    }
+  }
+
+  // Запускаем мониторинг пользователя
+  public startMonitoring(userLocation: UserLocation): void {
+    // Проверяем что координаты пользователя существуют
+    if (!userLocation || typeof userLocation.lat !== 'number' || typeof userLocation.lng !== 'number') {
+      console.warn('⚠️ Cannot start monitoring: UserLocation is invalid or missing coordinates:', userLocation);
+      return;
+    }
+
+    this.lastUserLocation = userLocation;
+    this.isMonitoring = true;
+    
+    // Сразу проверяем текущую позицию
+    this.checkProximityToBarrios(userLocation);
+    
+    // Запускаем периодическую проверку каждые 10 секунд
+    if (this.monitoringInterval) {
+      clearInterval(this.monitoringInterval);
+    }
+    
+    this.monitoringInterval = setInterval(() => {
+      if (this.lastUserLocation) {
+        this.checkProximityToBarrios(this.lastUserLocation);
+      }
+    }, 10000); // 10 секунд
+
+    console.log('🔍 Danger zone monitoring started');
+  }
+
+  // Останавливаем мониторинг
+  public stopMonitoring(): void {
+    this.isMonitoring = false;
+    if (this.monitoringInterval) {
+      clearInterval(this.monitoringInterval);
+      this.monitoringInterval = null;
+    }
+    console.log('⏹️ Danger zone monitoring stopped');
+  }
+
+  // Обновляем позицию пользователя
+  public updateUserLocation(userLocation: UserLocation): void {
+    // Проверяем что координаты пользователя существуют
+    if (!userLocation || typeof userLocation.lat !== 'number' || typeof userLocation.lng !== 'number') {
+      console.warn('⚠️ Cannot update location: UserLocation is invalid or missing coordinates:', userLocation);
+      return;
+    }
+
+    this.lastUserLocation = userLocation;
+    if (this.isMonitoring) {
+      this.checkProximityToBarrios(userLocation);
+    }
+  }
+
+  // Проверяем близость к опасным районам
+  private async checkProximityToBarrios(userLocation: UserLocation): Promise<void> {
+    // Проверяем что координаты пользователя существуют
+    if (!userLocation || typeof userLocation.lat !== 'number' || typeof userLocation.lng !== 'number') {
+      console.warn('⚠️ Cannot check proximity: UserLocation is invalid or missing coordinates:', userLocation);
+      return;
+    }
+
+    console.log('🔍 DangerZoneMonitoring: Проверяем близость к опасным зонам...', {
+      userLocation,
+      barriosCount: this.barrios.length,
+      isMonitoring: this.isMonitoring
+    });
+    
+    for (const barrio of this.barrios) {
+      try {
+        const { isNear, distance, isInside } = await this.checkDistanceToBarrio(userLocation, barrio);
+        
+        const zoneName = barrio.name || `Zona de Riesgo #${barrio.id}`;
+        console.log(`🔍 Zone ${zoneName}: distance=${distance}m, isInside=${isInside}, risk=${barrio.risk_level}`);
+        
+        const zoneKey = `${barrio.id}`;
+        const tier = this.getTier(distance, isInside);
+        const previousTier = this.lastTier.get(zoneKey) || 'safe';
+        const now = Date.now();
+        const lastNotification = this.lastNotificationTime.get(zoneKey) || 0;
+        const timeSinceLast = now - lastNotification;
+        const cooldownPeriod = 5 * 60 * 1000; // 5 minutes
+        
+        if (tier !== previousTier) {
+          const shouldNotify = timeSinceLast > cooldownPeriod || this.isMoreDangerous(tier, previousTier);
+          
+          if (tier !== 'safe' && shouldNotify) {
+            await this.sendTierNotification(barrio, userLocation, distance, tier);
+            this.lastNotificationTime.set(zoneKey, now);
+          }
+          
+          if (previousTier === 'inside' && tier !== 'inside') {
+            await this.sendExitNotification(barrio, userLocation);
+            this.lastNotificationTime.set(zoneKey, now);
+          }
+          
+          this.lastTier.set(zoneKey, tier);
+        }
+        
+      } catch (error) {
+        console.error(`❌ Error checking distance to barrio ${barrio.name || barrio.id}:`, error);
+      }
+    }
+  }
+
+  // Проверяем расстояние до конкретного баррио
+  private async checkDistanceToBarrio(
+    userLocation: UserLocation, 
+    barrio: Barrio
+  ): Promise<{ isNear: boolean; distance: number; isInside: boolean }> {
+    // Проверяем что координаты пользователя существуют
+    if (!userLocation || typeof userLocation.lat !== 'number' || typeof userLocation.lng !== 'number') {
+      console.warn('⚠️ UserLocation is invalid or missing coordinates:', userLocation);
+      return { isNear: false, distance: 0, isInside: false };
+    }
+
+    try {
+      // Пытаемся использовать SQL функцию для точного расчета
+      const { data, error } = await supabase.rpc('check_point_proximity_to_barrio', {
+        user_lat: userLocation.lat,
+        user_lng: userLocation.lng,
+        barrio_id: barrio.id,
+        proximity_threshold: this.proximityThreshold
+      });
+
+      if (error) {
+        console.warn(`⚠️ SQL function failed for barrio ${barrio.name}, using fallback:`, error);
+        return this.calculateSimpleDistance(userLocation, barrio);
+      }
+
+      if (data) {
+        // RPC функция возвращает объект напрямую, не массив
+        const result = Array.isArray(data) ? data[0] : data;
+        console.log(`🔍 RPC result for barrio ${barrio.id}:`, result);
+        return {
+          isNear: result.is_near || result.is_inside,
+          distance: Math.round(result.distance || 0),
+          isInside: result.is_inside || false
+        };
+      }
+
+      return this.calculateSimpleDistance(userLocation, barrio);
+    } catch (error) {
+      console.warn(`⚠️ Exception in distance calculation for barrio ${barrio.name}:`, error);
+      return this.calculateSimpleDistance(userLocation, barrio);
+    }
+  }
+
+  // Простой расчет расстояния как fallback
+  private calculateSimpleDistance(
+    userLocation: UserLocation, 
+    barrio: Barrio
+  ): { isNear: boolean; distance: number; isInside: boolean } {
+    // Проверяем что координаты пользователя существуют
+    if (!userLocation || typeof userLocation.lat !== 'number' || typeof userLocation.lng !== 'number') {
+      console.warn('⚠️ UserLocation is invalid or missing coordinates:', userLocation);
+      return { isNear: false, distance: 0, isInside: false };
+    }
+
+    if (!barrio.geometry?.coordinates) {
+      console.warn('⚠️ Barrio geometry is missing:', barrio.id);
+      return { isNear: false, distance: 0, isInside: false };
+    }
+
+    try {
+      const userPoint = turf.point([userLocation.lng, userLocation.lat]);
+      const barrioPolygon = turf.polygon(barrio.geometry.coordinates);
+
+      const isInside = turf.booleanPointInPolygon(userPoint, barrioPolygon);
+      let distance = 0;
+
+      if (!isInside) {
+        // Получаем все линии полигона
+        const polygonLine = turf.polygonToLine(barrioPolygon);
+        distance = turf.pointToLineDistance(userPoint, polygonLine, { units: 'meters' });
+      }
+
+      const isNear = isInside || distance <= 1000; // Use 1000m as max for tiers
+
+      return {
+        isNear,
+        distance: Math.round(distance),
+        isInside
+      };
+    } catch (error) {
+      console.error('❌ Error in calculateSimpleDistance:', error);
+      return { isNear: false, distance: 0, isInside: false };
+    }
+  }
+
+  // Получаем границы зоны
+  private getZoneBounds(geometry: any): { north: number; south: number; east: number; west: number } {
+    if (!geometry || !geometry.coordinates || !geometry.coordinates[0]) {
+      return { north: 0, south: 0, east: 0, west: 0 };
+    }
+
+    const coords = geometry.coordinates[0];
+    let north = -90, south = 90, east = -180, west = 180;
+
+    coords.forEach((coord: [number, number]) => {
+      const [lng, lat] = coord;
+      if (lat > north) north = lat;
+      if (lat < south) south = lat;
+      if (lng > east) east = lng;
+      if (lng < west) west = lng;
+    });
+
+    return { north, south, east, west };
+  }
+
+  // Расчет расстояния по формуле Haversine
+  private haversineDistance(pos1: UserLocation, pos2: UserLocation): number {
+    const R = 6371e3; // Радиус Земли в метрах
+    const φ1 = pos1.lat * Math.PI/180;
+    const φ2 = pos2.lat * Math.PI/180;
+    const Δφ = (pos2.lat - pos1.lat) * Math.PI/180;
+    const Δλ = (pos2.lng - pos1.lng) * Math.PI/180;
+
+    const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+              Math.cos(φ1) * Math.cos(φ2) *
+              Math.sin(Δλ/2) * Math.sin(Δλ/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+    return R * c;
+  }
+
+  // Отправляем уведомление о входе в опасный район
+  private async sendZoneEntryNotification(barrio: Barrio, userLocation: UserLocation, distance: number): Promise<void> {
+    const zoneName = barrio.name || `Zona de Riesgo #${barrio.id}`;
+    
+    const notification: LocalNotification = {
+      id: `barrio_entry_${barrio.id}`,
+      type: 'zone_entry',
+      title: DangerZoneTranslations.getEntryTitle(barrio.risk_level),
+      message: DangerZoneTranslations.getEntryMessage(zoneName),
+      priority: this.getPriorityByRisk(barrio.risk_level),
+      location: {
+        lat: userLocation.lat,
+        lng: userLocation.lng,
+        address: zoneName
+      },
+      timestamp: new Date(),
+      actionRequired: barrio.risk_level >= 4,
+      suggestedActions: this.getSuggestedActionsByRisk(barrio.risk_level, true),
+      aiConfidence: 0.95
+    };
+
+    console.log(`🚨 Sending barrio entry notification for ${zoneName} (risk: ${barrio.risk_level})`);
+    await this.pushService.sendLocalNotification(notification);
+  }
+
+  // Отправляем уведомление о приближении к опасному району
+  private async sendProximityNotification(barrio: Barrio, userLocation: UserLocation, distance: number): Promise<void> {
+    const zoneName = barrio.name || `Zona de Riesgo #${barrio.id}`;
+    
+    const notification: LocalNotification = {
+      id: `barrio_proximity_${barrio.id}`,
+      type: 'zone_entry',
+      title: DangerZoneTranslations.getProximityTitle(barrio.risk_level),
+      message: DangerZoneTranslations.getProximityMessage(zoneName, distance),
+      priority: this.getPriorityByRisk(barrio.risk_level),
+      location: {
+        lat: userLocation.lat,
+        lng: userLocation.lng,
+        address: DangerZoneTranslations.getNearByText(zoneName)
+      },
+      timestamp: new Date(),
+      actionRequired: barrio.risk_level >= 4,
+      suggestedActions: this.getSuggestedActionsByRisk(barrio.risk_level, false),
+      aiConfidence: 0.90
+    };
+
+    console.log(`⚠️ Sending proximity notification for ${zoneName} (${distance}m, risk: ${barrio.risk_level})`);
+    await this.pushService.sendLocalNotification(notification);
+  }
+
+  // Получаем приоритет уведомления в зависимости от уровня риска
+  private getPriorityByRisk(riskLevel: number): 'low' | 'medium' | 'high' | 'urgent' {
+    switch (riskLevel) {
+      case 5:
+        return 'urgent';
+      case 4:
+        return 'high';
+      case 3:
+        return 'medium';
+      default:
+        return 'low';
+    }
+  }
+
+  // Получаем рекомендуемые действия в зависимости от уровня риска
+  private getSuggestedActionsByRisk(riskLevel: number, isInside: boolean): string[] {
+    const baseActions = DangerZoneTranslations.getBasicActions();
+
+    if (riskLevel >= 4) {
+      const highRiskActions = DangerZoneTranslations.getHighRiskActions(isInside);
+      return [...highRiskActions, ...baseActions];
+    }
+
+    if (riskLevel === 3) {
+      const moderateActions = DangerZoneTranslations.getModerateActions();
+      return [...moderateActions, ...baseActions];
+    }
+
+    return baseActions;
+  }
+
+  // New method to get notification tier
+  private getTier(distance: number, isInside: boolean): string {
+    if (isInside) return 'inside';
+    if (distance <= 100) return 'critical';
+    if (distance <= 250) return 'warning';
+    if (distance <= 500) return 'closer';
+    if (distance <= 1000) return 'approaching';
+    return 'safe';
+  }
+
+  // New method to check if new tier is more dangerous
+  private isMoreDangerous(newTier: string, oldTier: string): boolean {
+    const dangerLevels: { [key: string]: number } = {
+      safe: 0,
+      approaching: 1,
+      closer: 2,
+      warning: 3,
+      critical: 4,
+      inside: 5
+    };
+    return dangerLevels[newTier] > dangerLevels[oldTier];
+  }
+
+  // New method for sending tier-specific notification
+  private async sendTierNotification(barrio: Barrio, userLocation: UserLocation, distance: number, tier: string): Promise<void> {
+    const zoneName = barrio.name || `Zona de Riesgo #${barrio.id}`;
+    let title = '';
+    let message = '';
+    switch (tier) {
+      case 'approaching':
+        title = DangerZoneTranslations.getApproachingTitle(barrio.risk_level);
+        message = DangerZoneTranslations.getApproachingMessage(zoneName, distance);
+        break;
+      case 'closer':
+        title = DangerZoneTranslations.getCloserTitle(barrio.risk_level);
+        message = DangerZoneTranslations.getCloserMessage(zoneName, distance);
+        break;
+      case 'warning':
+        title = DangerZoneTranslations.getWarningTitle(barrio.risk_level);
+        message = DangerZoneTranslations.getWarningMessage(zoneName, distance);
+        break;
+      case 'critical':
+        title = DangerZoneTranslations.getCriticalTitle(barrio.risk_level);
+        message = DangerZoneTranslations.getCriticalMessage(zoneName, distance);
+        break;
+      case 'inside':
+        title = DangerZoneTranslations.getEntryTitle(barrio.risk_level);
+        message = DangerZoneTranslations.getEntryMessage(zoneName);
+        break;
+    }
+    const notification: LocalNotification = {
+      id: `zone_${tier}_${barrio.id}`,
+      type: 'zone_entry',
+      title,
+      message,
+      priority: this.getPriorityByRisk(barrio.risk_level),
+      location: {
+        lat: userLocation.lat,
+        lng: userLocation.lng,
+        address: zoneName
+      },
+      timestamp: new Date(),
+      actionRequired: tier === 'critical' || tier === 'inside',
+      suggestedActions: this.getSuggestedActionsByRisk(barrio.risk_level, tier === 'inside'),
+      aiConfidence: 0.95
+    };
+    console.log(`🚨 Sending ${tier} notification for ${zoneName} (distance: ${distance}m, risk: ${barrio.risk_level})`);
+    
+    // Отправляем локальное уведомление
+    await this.pushService.sendLocalNotification(notification);
+    
+    // Также отправляем push-уведомление если пользователь авторизован
+    const userId = await getCurrentUserId();
+    if (userId) {
+      await this.pushService.sendDangerZoneAlert(userId, zoneName, tier, barrio.risk_level);
+    }
+  }
+
+  // New method for exit notification
+  private async sendExitNotification(barrio: Barrio, userLocation: UserLocation): Promise<void> {
+    const zoneName = barrio.name || `Zona de Riesgo #${barrio.id}`;
+    
+    const notification: LocalNotification = {
+      id: `zone_exit_${barrio.id}`,
+      type: 'zone_entry',
+      title: DangerZoneTranslations.getExitTitle(),
+      message: DangerZoneTranslations.getExitMessage(zoneName),
+      priority: 'low',
+      location: {
+        lat: userLocation.lat,
+        lng: userLocation.lng,
+        address: zoneName
+      },
+      timestamp: new Date(),
+      actionRequired: false,
+      suggestedActions: [],
+      aiConfidence: 0.95
+    };
+
+    console.log(`✅ Sending exit notification for ${zoneName}`);
+    await this.pushService.sendLocalNotification(notification);
+  }
+
+  // Настройка порога приближения
+  public setProximityThreshold(meters: number): void {
+    this.proximityThreshold = Math.max(50, Math.min(10000, meters)); // От 50м до 10км
+    console.log(`🎯 Proximity threshold set to ${this.proximityThreshold}m`);
+  }
+
+  // Получение текущего порога
+  public getProximityThreshold(): number {
+    return this.proximityThreshold;
+  }
+
+  // Получение статуса мониторинга
+  public isCurrentlyMonitoring(): boolean {
+    return this.isMonitoring;
+  }
+
+  // Очистка кэша уведомлений (для тестирования)
+  public clearNotificationCache(): void {
+    this.notifiedZones.clear();
+    this.lastNotificationTime.clear();
+    console.log('🧹 Notification cache cleared');
+  }
+
+  // Устанавливаем push-сервис
+  public setPushService(pushService: PushNotificationService): void {
+    this.pushService = pushService;
+  }
+
+  // Получаем push-сервис
+  public getPushService(): PushNotificationService {
+    return this.pushService;
+  }
+} 

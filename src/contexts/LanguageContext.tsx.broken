@@ -1,0 +1,567 @@
+import * as React from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
+
+interface LanguageContextType {
+  language: string;
+  setLanguage: (language: string) => void;
+  t: (key: string, options?: { [key: string]: string | number }) => string;
+}
+
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+
+export const useLanguage = () => {
+  const context = useContext(LanguageContext);
+  if (!context) {
+    throw new Error('useLanguage must be used within a LanguageProvider');
+  }
+  return context;
+};
+
+const translations = {
+  en: {
+    // App basics
+    appName: 'RADAR',
+    tagline: 'Community Safety Network',
+    loadingText: 'Starting safety system...',
+
+    // Auth
+    welcome: 'Welcome to Radar',
+    signIn: 'Sign In',
+    signUp: 'Sign Up',
+    email: 'Email',
+    password: 'Password',
+    confirmPassword: 'Confirm Password',
+    fullName: 'Full Name',
+    phone: 'Phone',
+    
+    // Auth screens
+    signInToAccount: 'Sign in to your account',
+    createNewAccount: 'Create a new account',
+    alreadyHaveAccount: 'Already have an account?',
+    dontHaveAccount: "Don't have an account?",
+    welcomeBack: 'Welcome back',
+    createAccountTitle: 'Create an account',
+    loginDescription: 'Enter your credentials to access your account',
+    registerDescription: 'Enter your information to create a new account',
+    
+    // Form placeholders
+    fullNamePlaceholder: 'Enter your full name',
+    nickname: 'Nickname',
+    nicknamePlaceholder: 'Enter your nickname',
+    emailPlaceholder: 'Enter your email',
+    passwordPlaceholder: 'Create a strong password',
+    confirmPasswordPlaceholder: 'Confirm your password',
+    namePlaceholder: 'Enter your name',
+    
+    // Status messages
+    accountCreated: 'Account Created',
+    checkEmail: 'Please check your email to verify your account',
+    loginSuccess: 'Successfully logged in!',
+    
+    // Password validation
+    passwordMinLength: 'Password must be at least 8 characters',
+    passwordUppercase: 'Password must contain an uppercase letter',
+    passwordLowercase: 'Password must contain a lowercase letter',
+    passwordNumber: 'Password must contain a number',
+    passwordSpecial: 'Password must contain a special character',
+    passwordsNotMatch: 'Passwords do not match',
+    
+    // Common actions
+    save: 'Save',
+    cancel: 'Cancel',
+    delete: 'Delete',
+    edit: 'Edit',
+    close: 'Close',
+    confirm: 'Confirm',
+    reject: 'Reject',
+    next: 'Next',
+    retry: 'Retry',
+    search: 'Search',
+    filter: 'Filter',
+    clear: 'Clear',
+    refresh: 'Refresh',
+    more: 'More',
+    view: 'View',
+    share: 'Share',
+    submit: 'Submit',
+    send: 'Send',
+    loading: 'Loading...',
+    uploading: 'Uploading...',
+    saving: 'Saving...',
+    
+    // Status and errors
+    errorTitle: 'Error',
+    connectionError: 'Connection error. Please try again.',
+    validationError: 'Validation Error',
+    fillAllFields: 'Please fill in all required fields.',
+    
+    // Profile
+    editProfile: 'Edit Profile',
+    changePassword: 'Change Password',
+    signOut: 'Sign Out',
+    currentPassword: 'Current Password',
+    newPassword: 'New Password',
+    confirmNewPassword: 'Confirm New Password',
+    profileUpdated: 'Profile Updated',
+    profileUpdatedMessage: 'Your profile has been updated successfully.',
+    passwordChanged: 'Password Changed',
+    passwordChangedMessage: 'Your password has been changed successfully.',
+    saveChanges: 'Save Changes',
+    name: 'Name',
+    
+    // Logout
+    logout: 'Logout',
+    logoutSuccess: 'Logged Out',
+    logoutMessage: 'You have been successfully logged out',
+    logoutError: 'Error logging out',
+    
+    // Avatar management
+    avatarUploaded: 'Avatar Uploaded',
+    avatarUploadedDesc: 'Your avatar has been uploaded successfully',
+    avatarError: 'Avatar Error',
+    avatarSizeError: 'File size must be less than 5MB',
+    avatarTypeError: 'Please select an image file',
+    selectFromGallery: 'Select from Gallery',
+    
+    // File validation
+    fileSizeError: 'File exceeds 5MB:',
+    fileTypeError: 'File is not an image:',
+    imageUploadError: 'Failed to upload images',
+    
+    // Wanted persons
+    personAdded: 'Person Added',
+    personAddedDesc: 'Wanted person has been added successfully',
+    wantedDeleted: 'Person Deleted',
+    wantedDeletedDesc: 'Wanted person has been deleted successfully',
+    accessDeniedDelete: 'You do not have permission to delete this person',
+    accessDeniedStatus: 'You do not have permission to change the status',
+    
+    // Push notifications and errors
+    pushNotificationError: 'Failed to enable push notifications',
+    noDeletePermission: 'You do not have permission to delete this incident',
+    deleteIncidentError: 'Failed to delete incident',
+    newNotification: 'New Notification',
+    trafficPushDisabled: 'Traffic Push Disabled',
+    trafficPushDisabledDesc: 'Traffic push notifications have been disabled',
+    
+    // Incident actions
+    incidentDeleted: 'Incident Deleted',
+    incidentDeletedMessage: 'Incident has been deleted successfully',
+    errorDeletingIncident: 'Error deleting incident',
+    
+    // Comments
+    comments: 'Comments',
+    addCommentPlaceholder: 'Add your comment...',
+    postAnonymously: 'Post anonymously',
+    anonymous: 'Anonymous',
+    anonymously: 'Anonymously',
+    errorAddingComment: 'Error adding comment',
+    commentAdded: 'Comment Added',
+    commentAddedDesc: 'Your comment has been added successfully',
+    commentDeleted: 'Comment Deleted',
+    commentDeletedDesc: 'Comment has been deleted successfully',
+    deleteCommentConfirm: 'Are you sure you want to delete this comment?',
+    noCommentsYet: 'No comments yet',
+    beFirstToComment: 'Be the first to comment!',
+    writeCommentPlaceholder: 'Write your comment...',
+    commentAnonymously: 'Comment anonymously',
+    you: 'You',
+    noPermissionDelete: 'You do not have permission to delete this comment',
+    
+    // Search
+    searchByEmailOrName: 'Search by email or name',
+    searchInChat: 'Search in chat',
+    noMessages: 'No messages yet',
+    noSearchResults: 'No search results found',
+    tryDifferentKeywords: 'Try different keywords',
+    
+    // Messages
+    writeMessage: 'Write your message...',
+    messageSendError: 'Error sending message',
+    deleteMessageError: 'Error deleting message',
+    replyingTo: 'Replying to',
+    sendAnonymously: 'Send anonymously',
+    
+    // Access and permissions
+    accessDenied: 'Access Denied',
+    accountBlocked: 'Account Blocked',
+    
+    // Navigation
+    map: 'Map',
+    home: 'Home',
+    reports: 'Reports',
+    community: 'Community',
+    wanted: 'Missing',
+    profile: 'Profile',
+    back: 'Back',
+    
+    // Time
+    now: 'Now',
+    today: 'Today',
+    yesterday: 'Yesterday',
+    minutes: 'minutes',
+    hours: 'hours',
+    days: 'days',
+    
+    // Onboarding
+    allowLocationAccess: 'Allow Location Access',
+    locationPermissionDesc: 'We use geolocation to send you alerts about incidents nearby. Data is deleted after 30 days.',
+    allowNotifications: 'Allow Notifications',
+    notificationPermissionDesc: 'To receive real-time alerts about incidents',
+    continue: 'Continue',
+    
+    // Radar Pro and Premium Features
+    premiumSubscription: 'Premium Subscription',
+    upgradeToRadarPro: 'Upgrade to Radar Pro',
+    radarProDesc: 'Unlock advanced safety features and premium tools',
+    radarProFeatures: 'Premium Features',
+    trafficAlerts: 'Real-time Traffic Alerts',
+    trafficAlertsDesc: 'Get push notifications about traffic jams ahead on your route',
+    advancedHeatmap: 'Advanced Incident Heatmap',
+    advancedHeatmapDesc: 'Visual incident density map with vibration alerts',
+    smartNotifications: 'Smart AI Notifications',
+    smartNotificationsDesc: 'Intelligent alerts based on your location and movement',
+    communityFeatures: 'Extended Community Features',
+    communityFeaturesDesc: 'Advanced community chat, threads and reporting tools',
+    adminTools: 'Administrative Tools',
+    adminToolsDesc: 'User management, content moderation and analytics panel',
+    multiLanguage: 'Multi-language Support',
+    multiLanguageDesc: 'Full support for English, Spanish and Russian',
+    premiumSupport: '24/7 Premium Support',
+    premiumSupportDesc: 'Priority customer support and technical assistance',
+    noAds: 'No Ads',
+    noAdsDesc: 'Enjoy the app without ads and interruptions',
+    subscribeNow: 'Subscribe Now',
+    monthlyPrice: '$4.99/month',
+    yearlyPrice: '$49.99/year',
+    freeTrial: '7 days free',
+    
+    // Notifications Settings
+    notifications: 'Notifications',
+    nearbyIncidents: 'Nearby Incidents',
+    nearbyIncidentsDesc: 'Get notified about incidents in your area',
+    emergencySituations: 'Emergency Situations',
+    emergencySituationsDesc: 'Urgent alerts for critical safety situations',
+    updates: 'Updates',
+    updatesDesc: 'App updates and feature announcements',
+    trackingDesc: 'Location tracking for personalized safety alerts',
+    
+    // XP System
+    level: 'Level',
+    xp: 'XP',
+    experience: 'Experience',
+    howToEarnXP: 'How to Earn XP',
+    xpGuideTitle: 'How to Earn XP and Level Up',
+    whatIsXP: 'What is XP?',
+    xpExplanation: 'XP (Experience Points) are points you earn for various actions in the app. By accumulating XP, you level up and gain access to new features.',
+    whyLevels: 'Why levels?',
+    whyLevelsDesc: 'A high level shows your activity and reliability in the community. High-level users gain more trust and additional privileges.',
+    levelSystem: 'Level System',
+    howToEarnXPSection: 'How to Earn XP',
+    badgeSystem: 'Badge System',
+    badgeSystemDesc: 'Badges are rewards for special achievements. They are automatically awarded when certain conditions are met.',
+    tipsForProgress: 'Tips for Fast Progress',
+    dailyActivity: 'Daily Activity',
+    qualityReports: 'Quality Reports',
+    communityHelp: 'Community Help',
+    quickResponse: 'Quick Response',
+    startNow: 'Start Now!',
+    startNowDesc: 'Every action you take makes the community safer and helps other users. Start by creating your first report and earn your first XP!',
+    goodLuck: 'Good luck achieving new levels! 🚀',
+    maxLevelReached: '🏆 Maximum level reached!',
+    tips: 'Tip',
+    toNextLevel: 'to next level',
+  },
+  
+  es: {
+    // App basics
+    appName: 'RADAR',
+    tagline: 'Red de Seguridad Comunitaria',
+    loadingText: 'Iniciando sistema de seguridad...',
+
+    // Auth
+    welcome: '¡Bienvenido a Radar!',
+    signIn: 'Iniciar Sesión',
+    signUp: 'Registrarse',
+    email: 'Email',
+    password: 'Contraseña',
+    confirmPassword: 'Confirmar Contraseña',
+    fullName: 'Nombre Completo',
+    phone: 'Teléfono',
+    
+    // Auth screens
+    signInToAccount: 'Inicia sesión en tu cuenta',
+    createNewAccount: 'Crear una nueva cuenta',
+    alreadyHaveAccount: '¿Ya tienes una cuenta?',
+    dontHaveAccount: '¿No tienes una cuenta?',
+    welcomeBack: 'Bienvenido de nuevo',
+    createAccountTitle: 'Crear una cuenta',
+    loginDescription: 'Ingresa tus credenciales para acceder a tu cuenta',
+    registerDescription: 'Ingresa tu información para crear una nueva cuenta',
+    
+    // Form placeholders
+    fullNamePlaceholder: 'Ingresa tu nombre completo',
+    nickname: 'Apodo',
+    nicknamePlaceholder: 'Ingresa tu apodo',
+    emailPlaceholder: 'Ingresa tu email',
+    passwordPlaceholder: 'Crea una contraseña segura',
+    confirmPasswordPlaceholder: 'Confirma tu contraseña',
+    namePlaceholder: 'Ingresa tu nombre',
+    
+    // Status messages
+    accountCreated: 'Cuenta Creada',
+    checkEmail: 'Por favor verifica tu email para activar tu cuenta',
+    loginSuccess: '¡Inicio de sesión exitoso!',
+    
+    // Password validation
+    passwordMinLength: 'La contraseña debe tener al menos 8 caracteres',
+    passwordUppercase: 'La contraseña debe contener una letra mayúscula',
+    passwordLowercase: 'La contraseña debe contener una letra minúscula',
+    passwordNumber: 'La contraseña debe contener un número',
+    passwordSpecial: 'La contraseña debe contener un carácter especial',
+    passwordsNotMatch: 'Las contraseñas no coinciden',
+    
+    // Common actions
+    save: 'Guardar',
+    cancel: 'Cancelar',
+    delete: 'Eliminar',
+    edit: 'Editar',
+    close: 'Cerrar',
+    confirm: 'Confirmar',
+    reject: 'Rechazar',
+    next: 'Siguiente',
+    retry: 'Reintentar',
+    search: 'Buscar',
+    filter: 'Filtrar',
+    clear: 'Limpiar',
+    refresh: 'Actualizar',
+    more: 'Más',
+    view: 'Ver',
+    share: 'Compartir',
+    submit: 'Enviar',
+    send: 'Enviar',
+    loading: 'Cargando...',
+    uploading: 'Subiendo...',
+    saving: 'Guardando...',
+    
+    // Status and errors
+    errorTitle: 'Error',
+    connectionError: 'Error de conexión. Por favor, inténtalo de nuevo.',
+    validationError: 'Error de Validación',
+    fillAllFields: 'Por favor completa todos los campos requeridos.',
+    
+    // Profile
+    editProfile: 'Editar Perfil',
+    changePassword: 'Cambiar Contraseña',
+    signOut: 'Cerrar Sesión',
+    currentPassword: 'Contraseña Actual',
+    newPassword: 'Nueva Contraseña',
+    confirmNewPassword: 'Confirmar Nueva Contraseña',
+    profileUpdated: 'Perfil Actualizado',
+    profileUpdatedMessage: 'Tu perfil ha sido actualizado exitosamente.',
+    passwordChanged: 'Contraseña Cambiada',
+    passwordChangedMessage: 'Tu contraseña ha sido cambiada exitosamente.',
+    saveChanges: 'Guardar Cambios',
+    name: 'Nombre',
+    
+    // Logout
+    logout: 'Cerrar Sesión',
+    logoutSuccess: '¡Sesión cerrada!',
+    logoutMessage: 'Has cerrado sesión exitosamente',
+    logoutError: 'Error al cerrar sesión',
+    
+    // Avatar management
+    avatarUploaded: 'Avatar Subido',
+    avatarUploadedDesc: 'Tu avatar ha sido subido exitosamente',
+    avatarError: 'Error de Avatar',
+    avatarSizeError: 'El tamaño del archivo debe ser menor a 5MB',
+    avatarTypeError: 'Por favor selecciona un archivo de imagen',
+    selectFromGallery: 'Seleccionar de Galería',
+    
+    // File validation
+    fileSizeError: 'El archivo excede los 5MB:',
+    fileTypeError: 'El archivo no es una imagen:',
+    imageUploadError: 'Error al subir imágenes',
+    
+    // Wanted persons
+    personAdded: 'Persona Agregada',
+    personAddedDesc: 'La persona buscada ha sido agregada exitosamente',
+    wantedDeleted: 'Persona Eliminada',
+    wantedDeletedDesc: 'La persona buscada ha sido eliminada exitosamente',
+    accessDeniedDelete: 'No tienes permiso para eliminar esta persona',
+    accessDeniedStatus: 'No tienes permiso para cambiar el estado',
+    
+    // Push notifications and errors
+    pushNotificationError: 'Failed to enable push notifications',
+    noDeletePermission: 'You do not have permission to delete this incident',
+    deleteIncidentError: 'Failed to delete incident',
+    newNotification: 'New Notification',
+    trafficPushDisabled: 'Traffic Push Disabled',
+    trafficPushDisabledDesc: 'Traffic push notifications have been disabled',
+    
+    // Incident actions
+    incidentDeleted: 'Incident Deleted',
+    incidentDeletedMessage: 'Incident has been deleted successfully',
+    errorDeletingIncident: 'Error deleting incident',
+    
+    // Comments
+    comments: 'Comentarios',
+    addCommentPlaceholder: 'Agrega tu comentario...',
+    postAnonymously: 'Publicar anónimamente',
+    anonymous: 'Anónimo',
+    anonymously: 'Anónimamente',
+    errorAddingComment: 'Error al agregar comentario',
+    commentAdded: 'Comentario Agregado',
+    commentAddedDesc: 'Tu comentario ha sido agregado exitosamente',
+    commentDeleted: 'Comentario Eliminado',
+    commentDeletedDesc: 'El comentario ha sido eliminado exitosamente',
+    deleteCommentConfirm: '¿Estás seguro de que quieres eliminar este comentario?',
+    noCommentsYet: 'Aún no hay comentarios',
+    beFirstToComment: '¡Sé el primero en comentar!',
+    writeCommentPlaceholder: 'Escribe tu comentario...',
+    commentAnonymously: 'Comentar anónimamente',
+    you: 'Tú',
+    noPermissionDelete: 'No tienes permiso para eliminar este comentario',
+    
+    // Search
+    searchByEmailOrName: 'Buscar por email o nombre',
+    searchInChat: 'Buscar en el chat',
+    noMessages: 'Aún no hay mensajes',
+    noSearchResults: 'No se encontraron resultados',
+    tryDifferentKeywords: 'Intenta con palabras clave diferentes',
+    
+    // Messages
+    writeMessage: 'Escribe tu mensaje...',
+    messageSendError: 'Error al enviar mensaje',
+    deleteMessageError: 'Error al eliminar mensaje',
+    replyingTo: 'Respondiendo a',
+    sendAnonymously: 'Enviar anónimamente',
+    
+    // Access and permissions
+    accessDenied: 'Acceso Denegado',
+    accountBlocked: 'Cuenta Bloqueada',
+    
+    // Navigation
+    map: 'Mapa',
+    home: 'Inicio',
+    reports: 'Reportes',
+    community: 'Comunidad',
+    wanted: 'Buscados',
+    profile: 'Perfil',
+    back: 'Atrás',
+    
+    // Time
+    now: 'Ahora',
+    today: 'Hoy',
+    yesterday: 'Ayer',
+    minutes: 'minutos',
+    hours: 'horas',
+    days: 'días',
+    
+    // Onboarding
+    allowLocationAccess: 'Permitir Acceso a Ubicación',
+    locationPermissionDesc: 'Usamos geolocalización para enviarte alertas sobre incidentes cercanos. Los datos se eliminan después de 30 días.',
+    allowNotifications: 'Permitir Notificaciones',
+    notificationPermissionDesc: 'Para recibir alertas en tiempo real sobre incidentes',
+    continue: 'Continuar',
+    
+    // Radar Pro and Premium Features
+    premiumSubscription: 'Suscripción Premium',
+    upgradeToRadarPro: 'Actualizar a Radar Pro',
+    radarProDesc: 'Desbloquea características de seguridad avanzadas y herramientas premium',
+    radarProFeatures: 'Características Premium',
+    trafficAlerts: 'Alertas de Tráfico en Tiempo Real',
+    trafficAlertsDesc: 'Recibe notificaciones push sobre congestionamientos de tráfico por delante en tu ruta',
+    advancedHeatmap: 'Mapa de Calor de Incidentes Avanzado',
+    advancedHeatmapDesc: 'Mapa de densidad de incidentes visual con alertas de vibración',
+    smartNotifications: 'Notificaciones Inteligentes',
+    smartNotificationsDesc: 'Alertas inteligentes basadas en tu ubicación y movimiento',
+    communityFeatures: 'Características de Comunidad Extendidas',
+    communityFeaturesDesc: 'Chat de comunidad avanzado, hilos y herramientas de reporte',
+    adminTools: 'Herramientas Administrativas',
+    adminToolsDesc: 'Gestión de usuarios, moderación de contenido y panel de análisis',
+    multiLanguage: 'Soporte Multilingüe',
+    multiLanguageDesc: 'Soporte completo para inglés, español y ruso',
+    premiumSupport: 'Soporte Premium 24/7',
+    premiumSupportDesc: 'Soporte de clientes prioritario y asistencia técnica',
+    noAds: 'Sin Anuncios',
+    noAdsDesc: 'Disfruta de la app sin anuncios y interrupciones',
+    subscribeNow: 'Suscríbete Ahora',
+    monthlyPrice: '$4.99/mes',
+    yearlyPrice: '$49.99/año',
+    freeTrial: 'Prueba gratuita de 7 días',
+    
+    // Notifications Settings
+    notifications: 'Notificaciones',
+    nearbyIncidents: 'Incidentes Cercanos',
+    nearbyIncidentsDesc: 'Recibe notificaciones sobre incidentes en tu área',
+    emergencySituations: 'Situaciones de Emergencia',
+    emergencySituationsDesc: 'Alertas urgentes para situaciones críticas de seguridad',
+    updates: 'Actualizaciones',
+    updatesDesc: 'Actualizaciones de la app y anuncios de características',
+    trackingDesc: 'Seguimiento de ubicación para alertas de seguridad personalizadas',
+    
+    // XP System
+    level: 'Nivel',
+    xp: 'XP',
+    experience: 'Experiencia',
+    howToEarnXP: 'Cómo Ganar XP',
+    xpGuideTitle: 'Cómo Ganar XP y Subir de Nivel',
+    whatIsXP: '¿Qué es XP?',
+    xpExplanation: 'XP (Puntos de Experiencia) son puntos que ganas por diversas acciones en la app. Al acumular XP, subes de nivel y accedes a nuevas características.',
+    whyLevels: '¿Por qué niveles?',
+    whyLevelsDesc: 'Un nivel alto muestra tu actividad y fiabilidad en la comunidad. Los usuarios de alto nivel ganan más confianza y privilegios adicionales.',
+    levelSystem: 'Sistema de Niveles',
+    howToEarnXPSection: 'Cómo Ganar XP',
+    badgeSystem: 'Sistema de Insignias',
+    badgeSystemDesc: 'Las insignias son premios por logros especiales. Se otorgan automáticamente cuando se cumplen ciertas condiciones.',
+    tipsForProgress: 'Consejos para un Progreso Rápido',
+    dailyActivity: 'Actividad Diaria',
+    qualityReports: 'Reportes de Calidad',
+    communityHelp: 'Ayuda de la Comunidad',
+    quickResponse: 'Respuesta Rápida',
+    startNow: '¡Comienza Ahora!',
+    startNowDesc: 'Cada acción que realices hace la comunidad más segura y ayuda a otros usuarios. Comienza creando tu primer reporte y gana tu primer XP!',
+    goodLuck: '¡Buena suerte al alcanzar nuevos niveles! 🚀',
+    maxLevelReached: '🏆 Nivel máximo alcanzado!',
+    tips: 'Consejo',
+    toNextLevel: 'al siguiente nivel',
+  }
+};
+
+export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [language, setLanguage] = useState<string>('en');
+
+  useEffect(() => {
+    const savedLanguage = localStorage.getItem('language');
+    if (savedLanguage && (savedLanguage === 'en' || savedLanguage === 'es')) {
+      setLanguage(savedLanguage);
+    }
+  }, []);
+
+  const handleSetLanguage = (newLanguage: string) => {
+    setLanguage(newLanguage);
+    localStorage.setItem('language', newLanguage);
+  };
+
+  const t = (key: string, options?: { [key: string]: string | number }): string => {
+    const lang = translations[language] || translations.en;
+    let translation = lang[key] || key;
+
+    if (options) {
+      Object.keys(options).forEach(optionKey => {
+        translation = translation.replace(`{{${optionKey}}}`, String(options[optionKey]));
+      });
+    }
+
+    return translation;
+  };
+
+  return (
+    <LanguageContext.Provider value={{ language, setLanguage: handleSetLanguage, t }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+};
+
+

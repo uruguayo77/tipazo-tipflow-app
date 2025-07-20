@@ -1,0 +1,80 @@
+import { ProfileTranslations } from "../../types";
+
+export const profile: ProfileTranslations = {
+  title: "Профиль",
+  personalInfo: {
+    name: "Имя",
+    email: "Email",
+    phone: "Телефон",
+    location: "Местоположение",
+    bio: "О себе",
+  },
+  settings: {
+    title: "Настройки",
+    notifications: "Уведомления",
+    language: "Язык",
+    theme: "Тема",
+    privacy: "Конфиденциальность",
+  },
+  security: {
+    title: "Безопасность",
+    changePassword: "Изменить пароль",
+    twoFactor: "Двухфакторная аутентификация",
+    sessions: "Активные сессии",
+  },
+  preferences: {
+    title: "Предпочтения",
+    radius: "Радиус оповещений",
+    units: "Единицы измерения",
+    autoLocation: "Автоматическое определение местоположения",
+  },
+  stats: {
+    title: "Статистика",
+    reportsCreated: "Созданные отчеты",
+    reportsVerified: "Подтвержденные отчеты",
+    reputation: "Репутация",
+    level: "Уровень",
+  },
+  actions: {
+    edit: "Редактировать профиль",
+    save: "Сохранить изменения",
+    cancel: "Отменить",
+    logout: "Выйти",
+    delete: "Удалить аккаунт",
+  },
+  validation: {
+    nameRequired: "Имя обязательно",
+    emailInvalid: "Неверный формат email",
+    phoneInvalid: "Неверный формат телефона",
+    bioTooLong: "Описание слишком длинное",
+  },
+  badges: {
+    title: "Значки",
+    new: "Новый",
+    verified: "Проверенный",
+    trusted: "Надежный",
+    expert: "Эксперт",
+    moderator: "Модератор",
+    admin: "Администратор",
+  },
+  roles: {
+    user: "Пользователь",
+    moderator: "Модератор",
+    admin: "Администратор",
+    superAdmin: "Супер-администратор",
+  },
+  
+  // Username
+  username: "Имя пользователя",
+  usernameEdit: "Редактировать имя пользователя",
+  usernameEditTitle: "Изменить имя пользователя",
+  usernameEditDescription: "Выберите уникальное имя пользователя (3-20 символов, только буквы, цифры и подчёркивание)",
+  usernameLabel: "Имя пользователя",
+  usernamePlaceholder: "Введите имя пользователя...",
+  usernameAlreadyTaken: "Имя пользователя уже занято. Пожалуйста, выберите другое.",
+  usernameInvalid: "Неверный формат имени пользователя. Используйте только буквы, цифры и подчёркивание.",
+  usernameUpdated: "Имя пользователя успешно обновлено!",
+  usernameSave: "Сохранить",
+  usernameCancel: "Отменить",
+  noBioYet: "Биография пока не добавлена...",
+}; 

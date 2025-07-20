@@ -1,0 +1,61 @@
+import * as React from "react"
+import { cn } from "@/lib/utils"
+import { useMobileInput } from "@/hooks/useMobileInput"
+
+interface OptimizedInputProps extends React.ComponentProps<"input"> {
+  purpose?: 'name' | 'email' | 'password' | 'search' | 'message' | 'description' | 'phone' | 'url';
+  disableCorrection?: boolean;
+  disableCapitalization?: boolean;
+  disableSpellCheck?: boolean;
+}
+
+const Input = React.memo(React.forwardRef<HTMLInputElement, OptimizedInputProps>(
+  ({ className, type, purpose, disableCorrection, disableCapitalization, disableSpellCheck, ...props }, ref) => {
+    // Get mobile optimizations
+    const mobileProps = useMobileInput({
+      type: type as any,
+      purpose,
+      disableCorrection,
+      disableCapitalization,
+      disableSpellCheck
+    });
+
+    // Memoized handlers
+    const handleFocus = React.useCallback((e: React.FocusEvent<HTMLInputElement>) => {
+      props.onFocus?.(e);
+    }, [props.onFocus]);
+
+    const handleBlur = React.useCallback((e: React.FocusEvent<HTMLInputElement>) => {
+      props.onBlur?.(e);
+    }, [props.onBlur]);
+
+    const handleChange = React.useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+      props.onChange?.(e);
+    }, [props.onChange]);
+
+    return (
+      <input
+        type={type}
+        className={cn(
+          "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+          // Mobile optimizations
+          "touch-manipulation", // Improves touch responsiveness
+          // Prevent zoom on iOS
+          "[font-size:16px] md:text-sm",
+          className
+        )}
+        ref={ref}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+        onChange={handleChange}
+        // Apply mobile optimizations
+        {...mobileProps}
+        // Allow props to override mobile optimizations
+        {...props}
+      />
+    )
+  }
+))
+Input.displayName = "Input"
+
+export { Input }

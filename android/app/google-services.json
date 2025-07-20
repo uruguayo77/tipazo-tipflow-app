@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "210340122791",
+    "project_id": "radar-31017",
+    "storage_bucket": "radar-31017.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:210340122791:android:99ef051afa0d8326b88b82",
+        "android_client_info": {
+          "package_name": "com.radar.safety"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "210340122791-0bc2n3at5biunh5glsfn5ad24o4s2du0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.radar.safety",
+            "certificate_hash": "7d6daca0ea7a8d384161238d8d979a368da1ec79"
+          }
+        },
+        {
+          "client_id": "210340122791-k3l625p8di0ndqf2c25r4jtupkijeiui.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC7epXpl4vyl_-kNRZuFN9-IHs6T1qtvr0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "210340122791-k3l625p8di0ndqf2c25r4jtupkijeiui.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

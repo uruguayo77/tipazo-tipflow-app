@@ -1,0 +1,111 @@
+ПЕРЕВОДЫ ДЛЯ ДОБАВЛЕНИЯ В LanguageContext.tsx:
+
+=== АНГЛИЙСКАЯ СЕКЦИЯ (после строки 189 - после "inactive: 'Case Closed',") ===
+    noPhotoAvailable: 'No Photo Available',
+    noPhotoDescription: 'No photographs have been uploaded for this person',
+    yearsOld: 'years old',
+    addedBy: 'Added by',
+    addedOn: 'Added on',
+    historyMarkersEnabled: 'Historical Markers',
+    historyMarkersEnabledDesc: 'Show historical incident markers on the map',
+
+=== ИСПАНСКАЯ СЕКЦИЯ (после строки 789 - после "inactive: 'Caso Cerrado',") ===
+    noPhotoAvailable: 'Sin Foto Disponible',
+    noPhotoDescription: 'No se han subido fotografías para esta persona',
+    yearsOld: 'años',
+    addedBy: 'Agregado por',
+    addedOn: 'Agregado el',
+    historyMarkersEnabled: 'Marcadores Históricos',
+    historyMarkersEnabledDesc: 'Mostrar marcadores de incidentes históricos en el mapa',
+
+=== РУССКАЯ СЕКЦИЯ (после строки 1389 - после "inactive: 'Дело закрыто',") ===
+    noPhotoAvailable: 'Фото Недоступно',
+    noPhotoDescription: 'Для этого человека не загружено фотографий',
+    yearsOld: 'лет',
+    addedBy: 'Добавлено',
+    addedOn: 'Добавлено',
+    historyMarkersEnabled: 'Исторические метки',
+    historyMarkersEnabledDesc: 'Показывать метки исторических инцидентов на карте',
+
+РЕЗУЛЬТАТ ИЗМЕНЕНИЙ:
+✅ WantedPersonDetailDialog.tsx - обновлен с иконкой ImageIcon
+✅ Добавлена пунктирная рамка для секции без фото
+✅ Улучшен текст с заголовком и описанием
+✅ Подготовлены переводы на 3 языка
+
+ОСТАЛОСЬ ДОБАВИТЬ ПЕРЕВОДЫ ВРУЧНУЮ В ФАЙЛ src/contexts/LanguageContext.tsx 
+
+// English translations (en)
+wanted_no_photo: 'No Photo Available',
+wanted_no_photo_desc: 'No photographs have been uploaded for this person',
+wanted_status_active: 'Missing',
+wanted_status_caught: 'Found',
+wanted_status_inactive: 'Case Closed',
+person_age: '{age} years old',
+last_seen_location: 'Last Seen Location',
+last_seen_date: 'Last Seen Date',
+contact_info: 'Contact Information',
+added_by: 'Added by',
+added_on: 'Added on',
+
+// Russian translations (ru)
+wanted_no_photo: 'Нет фотографии',
+wanted_no_photo_desc: 'Фотографии не были загружены для этого человека',
+wanted_status_active: 'В розыске',
+wanted_status_caught: 'Найден',
+wanted_status_inactive: 'Дело закрыто',
+person_age: '{age} лет',
+last_seen_location: 'Место последнего появления',
+last_seen_date: 'Дата последнего появления',
+contact_info: 'Контактная информация',
+added_by: 'Добавил',
+added_on: 'Добавлено',
+
+// Spanish translations (es)
+wanted_no_photo: 'Sin Foto Disponible',
+wanted_no_photo_desc: 'No se han subido fotografías para esta persona',
+wanted_status_active: 'Desaparecido',
+wanted_status_caught: 'Encontrado',
+wanted_status_inactive: 'Caso Cerrado',
+person_age: '{age} años',
+last_seen_location: 'Última Ubicación Vista',
+last_seen_date: 'Fecha Última Vista',
+contact_info: 'Información de Contacto',
+added_by: 'Agregado por',
+added_on: 'Agregado el',
+
+// Historical incident popup labels
+typeLabel: {
+  en: "Type",
+  es: "Tipo"
+},
+dateLabel: {
+  en: "Date", 
+  es: "Fecha"
+},
+
+// Incident types for historical markers
+other: {
+  en: "Other",
+  es: "Otro"
+},
+theft: {
+  en: "Theft",
+  es: "Robo"
+},
+assault: {
+  en: "Assault", 
+  es: "Asalto"
+},
+vandalism: {
+  en: "Vandalism",
+  es: "Vandalismo"
+},
+suspicious: {
+  en: "Suspicious Activity",
+  es: "Actividad Sospechosa"
+},
+traffic_accident: {
+  en: "Traffic Accident",
+  es: "Accidente de Tráfico"
+} 

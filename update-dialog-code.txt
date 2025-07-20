@@ -1,0 +1,44 @@
+ОБНОВЛЕНИЯ ДЛЯ WantedPersonDetailDialog.tsx:
+
+1. ЗАМЕНИТЕ ИМПОРТ ИКОНОК (строка 9):
+import { MapPin, Calendar, Phone, ImageIcon } from 'lucide-react';
+
+2. ЗАМЕНИТЕ СЕКЦИЮ БЕЗ ФОТО (строка ~75):
+          ) : (
+            <div className="w-full h-64 mb-6 bg-dark-light rounded-xl flex items-center justify-center border-2 border-dashed border-gray-600">
+              <div className="text-gray-400 text-center">
+                <ImageIcon className="w-16 h-16 mx-auto mb-3 stroke-1" />
+                <p className="text-lg font-medium">{t('noPhotoAvailable')}</p>
+                <p className="text-sm text-gray-500 mt-1">{t('noPhotoDescription')}</p>
+              </div>
+            </div>
+          )}
+
+3. ДОБАВЬТЕ ПЕРЕВОДЫ В LanguageContext.tsx:
+
+В английской секции (после строки 187):
+    noPhotoAvailable: 'No Photo Available',
+    noPhotoDescription: 'No photographs have been uploaded for this person',
+    yearsOld: 'years old',
+    addedBy: 'Added by',
+    addedOn: 'Added on',
+
+В испанской секции (после строки 787):
+    noPhotoAvailable: 'Sin Foto Disponible',
+    noPhotoDescription: 'No se han subido fotografías para esta persona',
+    yearsOld: 'años',
+    addedBy: 'Agregado por',
+    addedOn: 'Agregado el',
+
+В русской секции (после строки 1387):
+    noPhotoAvailable: 'Фото Недоступно',
+    noPhotoDescription: 'Для этого человека не загружено фотографий',
+    yearsOld: 'лет',
+    addedBy: 'Добавлено',
+    addedOn: 'Добавлено',
+
+РЕЗУЛЬТАТ:
+✅ Иконка изменена с MapPin на ImageIcon (рамка фотографии)
+✅ Добавлены переводы на английский, испанский и русский
+✅ Улучшен внешний вид секции без фото с пунктирной рамкой
+✅ Добавлено описание под заголовком 
