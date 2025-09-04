@@ -244,6 +244,36 @@ export async function registerFCMToken(token: string): Promise<boolean> {
   }
 }
 
+// Функция для получения и регистрации FCM токена БЕЗ отправки тестового уведомления
+export async function generateTokenOnly(): Promise<string | null> {
+  try {
+    const platform = isCapacitor() ? 'Android App' : 'Web Browser';
+    console.log(`🔐 Generating FCM token for ${platform} (onboarding)...`);
+    
+    // Получаем FCM токен
+    const token = await getFCMToken();
+    if (!token) {
+      console.error('❌ Failed to get FCM token during onboarding');
+      return null;
+    }
+
+    console.log('🎫 FCM token obtained during onboarding:', token.substring(0, 20) + '...');
+
+    // Регистрируем токен в базе данных
+    const registered = await registerFCMToken(token);
+    if (!registered) {
+      console.error('❌ Failed to register FCM token during onboarding');
+      return null;
+    }
+
+    console.log('✅ FCM token generated and registered successfully during onboarding');
+    return token;
+  } catch (error) {
+    console.error('❌ Error generating FCM token during onboarding:', error);
+    return null;
+  }
+}
+
 // Функция для получения и регистрации FCM токена
 export async function setupPushNotifications(): Promise<string | null> {
   try {
@@ -357,6 +387,7 @@ export async function testPushNotifications(): Promise<void> {
 (window as any).testPushNotifications = testPushNotifications;
 (window as any).getFCMToken = getFCMToken;
 (window as any).registerFCMToken = registerFCMToken;
+(window as any).generateTokenOnly = generateTokenOnly;
 
 export class TestPushNotifications {
   private pushService = PushNotificationService.getInstance();

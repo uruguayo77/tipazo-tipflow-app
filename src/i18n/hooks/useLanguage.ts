@@ -1,14 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import { SupportedLanguage, LanguageConfig } from '../types';
 import { en } from '../locales/en';
+import { es } from '../locales/es';
 import { ru } from '../locales/ru';
 import { interpolate, mapLegacyKey } from '../utils';
 import { legacyKeyMapping } from '../legacy';
 
-// Добавляем поддержку русского языка
+// Поддержка всех языков с правильными переводами
 const translations = {
   en,
-  es: en, // Временно используем английский для испанского
+  es, // Правильные испанские переводы
   ru, // Полная поддержка русского языка
 };
 

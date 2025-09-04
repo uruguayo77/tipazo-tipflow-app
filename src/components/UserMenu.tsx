@@ -553,9 +553,9 @@ const UserMenu: React.FC<UserMenuProps> = ({ isOpen, onClose }) => {
                                   >
                                     @{user.username}
                                   </p>
-                                  {user.mutual_friends_count > 0 && (
+                                  {(user as any).mutual_friends_count > 0 && (
                                     <p className="text-xs text-muted-foreground">
-                                      {t.mutualFriends(user.mutual_friends_count)}
+                                      {t.mutualFriends((user as any).mutual_friends_count)}
                                     </p>
                                   )}
                                 </div>
@@ -611,9 +611,9 @@ const UserMenu: React.FC<UserMenuProps> = ({ isOpen, onClose }) => {
                             key={request.id}
                             className="flex items-center justify-between p-3 rounded-lg hover:bg-accent/50 transition-colors"
                           >
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-3 flex-1 overflow-hidden">
                               <Avatar 
-                                className="w-10 h-10 cursor-pointer hover:ring-2 hover:ring-blue-400 transition-all"
+                                className="w-9 h-9 cursor-pointer hover:ring-2 hover:ring-blue-400 transition-all flex-shrink-0"
                                 onClick={() => handleViewProfile(request.requester_id)}
                               >
                                 <AvatarImage src={request.requester_info?.avatar_url} />
@@ -622,17 +622,18 @@ const UserMenu: React.FC<UserMenuProps> = ({ isOpen, onClose }) => {
                                 </AvatarFallback>
                               </Avatar>
                               
-                              <div className="flex-1">
-                                <div className="flex items-center gap-2">
+                              <div className="flex-1 min-w-0 space-y-0.5">
+                                <div className="flex items-center gap-1.5">
                                   <h3 
-                                    className="font-medium text-sm cursor-pointer hover:text-blue-400 transition-colors"
+                                    className="font-medium text-sm cursor-pointer hover:text-blue-400 transition-colors truncate"
                                     onClick={() => handleViewProfile(request.requester_id)}
+                                    style={{ maxWidth: '120px' }}
                                   >
                                     {request.requester_info?.full_name || request.requester_info?.username || 'Unknown User'}
                                   </h3>
                                   <Badge 
                                     variant="outline" 
-                                    className={`text-xs ${
+                                    className={`text-[10px] px-1.5 py-0 flex-shrink-0 ${
                                       request.request_type === 'incoming' 
                                         ? 'text-blue-600 border-blue-200' 
                                         : 'text-orange-600 border-orange-200'
@@ -642,7 +643,7 @@ const UserMenu: React.FC<UserMenuProps> = ({ isOpen, onClose }) => {
                                   </Badge>
                                 </div>
                                 <p 
-                                  className="text-xs text-muted-foreground cursor-pointer hover:text-blue-400 transition-colors"
+                                  className="text-[11px] text-muted-foreground cursor-pointer hover:text-blue-400 transition-colors truncate"
                                   onClick={() => handleViewProfile(request.requester_id)}
                                 >
                                   @{request.requester_info?.username || 'unknown'}
@@ -650,25 +651,25 @@ const UserMenu: React.FC<UserMenuProps> = ({ isOpen, onClose }) => {
                               </div>
                             </div>
 
-                            <div className="flex gap-2">
+                            <div className="flex gap-1.5 flex-shrink-0 ml-1">
                               {request.request_type === 'incoming' ? (
                                 <>
                                   <Button 
                                     variant="outline" 
                                     size="sm"
                                     onClick={() => handleAcceptFriendRequest(request.id)}
-                                    className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                                    className="text-green-600 hover:text-green-700 hover:bg-green-50 text-xs px-2 py-1 h-7"
                                   >
-                                    <UserCheck className="h-4 w-4 mr-1" />
+                                    <UserCheck className="h-3 w-3 mr-0.5" />
                                     {t.accept}
                                   </Button>
                                   <Button 
                                     variant="outline" 
                                     size="sm"
                                     onClick={() => handleDeclineFriendRequest(request.id)}
-                                    className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                                    className="text-red-600 hover:text-red-700 hover:bg-red-50 text-xs px-2 py-1 h-7"
                                   >
-                                    <UserX className="h-4 w-4 mr-1" />
+                                    <UserX className="h-3 w-3 mr-0.5" />
                                     {t.decline}
                                   </Button>
                                 </>
@@ -677,9 +678,9 @@ const UserMenu: React.FC<UserMenuProps> = ({ isOpen, onClose }) => {
                                   variant="outline" 
                                   size="sm"
                                   onClick={() => handleCancelFriendRequest(request.id)}
-                                  className="text-gray-600 hover:text-gray-700 hover:bg-gray-50"
+                                  className="text-gray-600 hover:text-gray-700 hover:bg-gray-50 text-xs px-2 py-1 h-7"
                                 >
-                                  <X className="h-4 w-4 mr-1" />
+                                  <X className="h-3 w-3 mr-0.5" />
                                   {t.cancel}
                                 </Button>
                               )}

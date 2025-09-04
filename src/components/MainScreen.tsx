@@ -745,6 +745,12 @@ const MainScreen = () => {
       pitch: 0,
       bearing: 0,
       attributionControl: false, // Отключаем контрол атрибуции
+      preserveDrawingBuffer: true, // Сохраняем буфер рисования
+      antialias: true, // Включаем сглаживание
+      maxBounds: [
+        [-67.5, 10.0], // Юго-западный угол
+        [-66.2, 10.9]  // Северо-восточный угол
+      ] // Ограничиваем перемещение картой в районе Каракаса
     });
 
     newMap.addControl(new mapboxgl.NavigationControl(), 'top-right');
@@ -763,6 +769,27 @@ const MainScreen = () => {
 
     newMap.on('load', () => {
       setMap(newMap);
+      
+      // Дополнительная стабилизация после загрузки
+      setTimeout(() => {
+        newMap.resize();
+        newMap.setCenter([-66.8792, 10.4910]);
+        newMap.setZoom(15);
+      }, 100);
+    });
+
+    // Добавляем обработчик для предотвращения нежелательных сдвигов
+    newMap.on('moveend', () => {
+      const currentCenter = newMap.getCenter();
+      const currentZoom = newMap.getZoom();
+      
+      // Логируем для отладки
+      if (process.env.NODE_ENV === 'development') {
+        console.log('🗺️ Карта переместилась:', {
+          center: [currentCenter.lng.toFixed(4), currentCenter.lat.toFixed(4)],
+          zoom: currentZoom.toFixed(1)
+        });
+      }
     });
 
     geolocateControl.on('geolocate', (e) => {
@@ -1217,11 +1244,68 @@ const MainScreen = () => {
     if (map) {
       const timeoutId = setTimeout(() => {
         map.resize();
+        // Дополнительно восстанавливаем центр карты если он сдвинулся
+        const currentCenter = map.getCenter();
+        const currentZoom = map.getZoom();
+        
+        // Если карта сильно сдвинулась от центра Каракаса, возвращаем её
+        const caracasCenter = [-66.8792, 10.4910];
+        const distance = Math.sqrt(
+          Math.pow(currentCenter.lng - caracasCenter[0], 2) + 
+          Math.pow(currentCenter.lat - caracasCenter[1], 2)
+        );
+        
+        // Если карта сдвинулась более чем на 0.1 градуса и зум меньше 10
+        if (distance > 0.1 && currentZoom < 10) {
+          console.log('🗺️ Восстанавливаем центр карты');
+          map.setCenter(caracasCenter);
+          map.setZoom(15);
+        }
       }, 100);
       
       return () => clearTimeout(timeoutId);
     }
   }, [map, isBottomSheetOpen]);
+
+  // Добавляем эффект для корректного ресайза карты при переходах между экранами
+  useEffect(() => {
+    if (map) {
+      const handleResize = () => {
+        setTimeout(() => {
+          map.resize();
+          // Проверяем и восстанавливаем центр если необходимо
+          const container = map.getContainer();
+          const rect = container.getBoundingClientRect();
+          
+          // Если контейнер видимый, но размеры неправильные
+          if (rect.width > 0 && rect.height > 0) {
+            map.resize();
+          }
+        }, 150);
+      };
+
+      // Слушаем события изменения размера и видимости
+      window.addEventListener('resize', handleResize);
+      document.addEventListener('visibilitychange', handleResize);
+      
+      // Обработчик для intersection observer (когда элемент становится видимым)
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.target === map.getContainer()) {
+            handleResize();
+          }
+        });
+      });
+      
+      observer.observe(map.getContainer());
+
+      return () => {
+        window.removeEventListener('resize', handleResize);
+        document.removeEventListener('visibilitychange', handleResize);
+        observer.disconnect();
+      };
+    }
+  }, [map]);
 
   // Отслеживание изменений состояний из контекста
   useEffect(() => {
@@ -1782,6 +1866,90 @@ const MainScreen = () => {
     }
   }, []);
 
+  // Восстановление карты при возврате на экран
+  useEffect(() => {
+    if (map) {
+      const restoreMapOnReturn = () => {
+        setTimeout(() => {
+          console.log('🔄 Восстанавливаем карту при возврате на MainScreen');
+          map.resize();
+          
+          // Если пользователь не имеет активной геолокации, центрируем на Каракасе
+          if (!userLocation || !isGeolocationEnabled) {
+            map.setCenter([-66.8792, 10.4910]);
+            map.setZoom(15);
+          } else {
+            // Если есть геолокация, центрируем на пользователе
+            map.setCenter([userLocation.lng, userLocation.lat]);
+            map.setZoom(16);
+          }
+        }, 200);
+      };
+
+      // Вызываем восстановление карты при монтировании компонента
+      restoreMapOnReturn();
+    }
+  }, []); // Запускаем только при первом монтировании
+
+  // Отдельный эффект для восстановления при изменении роута
+  useEffect(() => {
+    if (map && location.pathname === '/') {
+      setTimeout(() => {
+        console.log('🗺️ Восстанавливаем карту после перехода на главный экран');
+        map.resize();
+      }, 100);
+    }
+  }, [location.pathname, map]);
+
+  // Функция для принудительного центрирования карты
+  const recenterMap = useCallback(() => {
+    if (!map) return;
+    
+    const caracasCenter: [number, number] = [-66.8792, 10.4910];
+    
+    // Проверяем, нужно ли центрировать на пользователе или на Каракасе
+    if (userLocation && isGeolocationEnabled) {
+      console.log('🎯 Центрируем карту на пользователе:', userLocation);
+      map.flyTo({
+        center: [userLocation.lng, userLocation.lat],
+        zoom: 16,
+        duration: 1000,
+        essential: true
+      });
+    } else {
+      console.log('🏙️ Центрируем карту на Каракасе');
+      map.flyTo({
+        center: caracasCenter,
+        zoom: 15,
+        duration: 1000,
+        essential: true
+      });
+    }
+  }, [map, userLocation, isGeolocationEnabled]);
+
+  // Принудительная стабилизация карты при переходах
+  useEffect(() => {
+    if (map) {
+      const stabilizeMap = () => {
+        map.resize();
+        recenterMap();
+      };
+
+      // Стабилизируем карту при любых изменениях видимости
+      const handleVisibilityChange = () => {
+        if (!document.hidden && map.getContainer().offsetWidth > 0) {
+          setTimeout(stabilizeMap, 100);
+        }
+      };
+
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      
+      return () => {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      };
+    }
+  }, [map, recenterMap]);
+
   return (
     <div className="min-h-screen relative overflow-hidden">
 
@@ -1806,7 +1974,7 @@ const MainScreen = () => {
             size="sm"
             onClick={handleCustomGeolocateClick}
             className={`map-control-button p-3 rounded-lg shadow-md flex items-center justify-center
-              ${geoState === 'searching' ? 'bg-blue-600 animate-blink' : geoState === 'active' ? 'bg-blue-600' : 'bg-neutral-800'}
+              ${geoState === 'searching' ? 'bg-blue-600/30 animate-blink' : geoState === 'active' ? 'bg-blue-600/30' : 'bg-neutral-800'}
             `}
             style={{ position: 'relative', zIndex: 10000 }}
           >
@@ -1835,7 +2003,7 @@ const MainScreen = () => {
               variant={isHistoricalVisible ? "default" : "ghost"}
               size="sm"
               onClick={toggleHistorical}
-              className={`p-2 rounded-lg shadow-md ${isHistoricalVisible ? "bg-purple-600 hover:bg-purple-700 text-white" : "map-control-button"}`}
+              className={`p-2 rounded-lg shadow-md ${isHistoricalVisible ? "bg-purple-600/30 hover:bg-purple-700/30 text-white" : "map-control-button"}`}
             >
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none">
                 <g clipPath="url(#clip0_4418_3876)">
@@ -1853,7 +2021,7 @@ const MainScreen = () => {
               variant={isDangerZonesVisible ? "default" : "ghost"}
               size="sm"
               onClick={toggleDangerZones}
-              className={`p-2 rounded-lg shadow-md ${isDangerZonesVisible ? "bg-red-600 hover:bg-red-700 text-white" : "map-control-button"}`}
+              className={`p-2 rounded-lg shadow-md ${isDangerZonesVisible ? "bg-red-600/30 hover:bg-red-700/30 text-white" : "map-control-button"}`}
             >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
                 <path fillRule="evenodd" d="M10.083 2.917a1.5 1.5 0 0 1 1.834 0l6.25 4.375a1.5 1.5 0 0 1 .833 1.34V18a1.5 1.5 0 0 1-1.5 1.5H5.5a1.5 1.5 0 0 1-1.5-1.5V8.632a1.5 1.5 0 0 1 .833-1.34l6.25-4.375Zm2.112 5.395a.75.75 0 0 1-.31.79l-4.25 2.969a.75.75 0 1 1-.864-1.226l4.25-2.969a.75.75 0 0 1 1.174.437Z" clipRule="evenodd" />
@@ -2071,7 +2239,7 @@ const MainScreen = () => {
                 size="sm"
                 onClick={toggleHeatmap}
                 className={`${isHeatmapVisible ? 
-                  "bg-orange-600 hover:bg-orange-700 text-white" : 
+                  "bg-orange-600/30 hover:bg-orange-700/30 text-white" : 
                   "border-border text-gray-400 hover:text-white"
                 } text-xs h-7 flex-shrink-0 transition-all duration-200 ${isVibrating ? "animate-pulse" : ""}`}
                 style={{
@@ -2125,7 +2293,7 @@ const MainScreen = () => {
                 size="sm"
                 onClick={toggleHistorical}
                 className={isHistoricalVisible ? 
-                  "bg-purple-600 hover:bg-purple-700 text-white text-xs h-7 flex-shrink-0" : 
+                  "bg-purple-600/30 hover:bg-purple-700/30 text-white text-xs h-7 flex-shrink-0" : 
                   "border-border text-gray-400 hover:text-white text-xs h-7 flex-shrink-0"
                 }
               >

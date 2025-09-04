@@ -1,114 +1,19 @@
-// Edge Function: send_danger_zone_push (Simplified)
-// Отправляет push-уведомления об опасных зонах через Firebase Cloud Messaging
+// Edge Function: send_danger_zone_push_simple
+// Упрощенная версия с унифицированными сообщениями
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 // Интерфейсы
 interface DangerZoneRequest {
   user_id: string;
-  tier: string;
-  zone_name: string;
-  risk_level: number;
-}
-
-interface FCMMessage {
-  to: string;
-  notification: {
-    title: string;
-    body: string;
-    icon?: string;
-    sound?: string;
-  };
-  data: {
-    type: string;
-    tier: string;
-    zone_name: string;
-    risk_level: string;
-    timestamp: string;
-  };
-  android: {
-    notification: {
-      channel_id: string;
-      priority: string;
-      sound: string;
-      vibrate: number[];
-    };
-  };
-}
-
-// Функция для выполнения SQL запросов к Supabase
-async function executeSupabaseQuery(query: string, params: any[] = []) {
-  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-  const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-  
-  const response = await fetch(`${supabaseUrl}/rest/v1/rpc/execute_sql`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${supabaseKey}`,
-      'apikey': supabaseKey
-    },
-    body: JSON.stringify({ query, params })
-  });
-  
-  if (!response.ok) {
-    throw new Error(`Supabase query failed: ${response.statusText}`);
-  }
-  
-  return response.json();
-}
-
-// Функция для получения данных из таблицы
-async function getFromTable(table: string, filters: Record<string, any>, select: string = '*') {
-  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-  const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-  
-  let url = `${supabaseUrl}/rest/v1/${table}?select=${select}`;
-  
-  // Добавляем фильтры
-  Object.entries(filters).forEach(([key, value]) => {
-    url += `&${key}=eq.${value}`;
-  });
-  
-  const response = await fetch(url, {
-    headers: {
-      'Authorization': `Bearer ${supabaseKey}`,
-      'apikey': supabaseKey
-    }
-  });
-  
-  if (!response.ok) {
-    throw new Error(`Failed to fetch from ${table}: ${response.statusText}`);
-  }
-  
-  return response.json();
-}
-
-// Функция для вставки данных в таблицу
-async function insertIntoTable(table: string, data: any) {
-  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-  const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-  
-  const response = await fetch(`${supabaseUrl}/rest/v1/${table}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${supabaseKey}`,
-      'apikey': supabaseKey
-    },
-    body: JSON.stringify(data)
-  });
-  
-  if (!response.ok) {
-    throw new Error(`Failed to insert into ${table}: ${response.statusText}`);
-  }
-  
-  return response.json();
+  tier: string; // 'TIER_1' = inside, 'TIER_2' = nearby, 'TIER_EXIT' = exited
+  risk_level?: number;
+  language?: string;
 }
 
 serve(async (req) => {
   try {
-    // Проверяем метод запроса
     if (req.method !== 'POST') {
       return new Response(
         JSON.stringify({ error: 'Method not allowed' }),
@@ -117,73 +22,75 @@ serve(async (req) => {
     }
 
     // Получаем переменные окружения
-    const supabaseUrl = Deno.env.get('SUPABASE_URL');
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    const fcmServerKey = Deno.env.get('FCM_SERVER_KEY');
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const fcmServerKey = Deno.env.get('FCM_SERVER_KEY')!;
 
-    // Проверяем наличие необходимых переменных
-    if (!supabaseUrl || !supabaseKey) {
-      throw new Error('Missing Supabase configuration');
+    if (!supabaseUrl || !supabaseServiceKey || !fcmServerKey) {
+      throw new Error('Missing required environment variables');
     }
 
-    if (!fcmServerKey) {
-      throw new Error('Missing FCM_SERVER_KEY environment variable');
-    }
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Парсим тело запроса
-    const { user_id, tier, zone_name, risk_level, language }: DangerZoneRequest & { language?: string } = await req.json();
+    // Парсим запрос
+    const { user_id, tier, language = 'en' }: DangerZoneRequest = await req.json();
 
-    // Валидация входных данных
-    if (!user_id || !tier || !zone_name || risk_level === undefined) {
+    if (!user_id || !tier) {
       return new Response(
-        JSON.stringify({ error: 'Missing required fields: user_id, tier, zone_name, risk_level' }),
+        JSON.stringify({ error: 'Missing required fields: user_id, tier' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
 
-    // Функция для получения локализованных текстов
-    const getLocalizedTexts = (tier: string, userLanguage: string = 'en') => {
-      const isInside = tier === 'TIER_1';
-      
-      if (userLanguage === 'es') {
-        return {
-          title: 'Zone Alert',
-          body: isInside 
-            ? 'Te encuentras dentro de una zona de riesgo. Abre RADAR para ver más información y tomar decisiones.'
-            : 'Estás cerca de una zona de riesgo. Abre RADAR para ver más detalles y tomar precauciones.'
-        };
+    // Функция для получения унифицированных текстов
+    const getUnifiedTexts = (tier: string, userLanguage: string) => {
+      if (tier === 'TIER_EXIT') {
+        return userLanguage === 'es' 
+          ? {
+              title: 'Actualización de Seguridad',
+              body: 'Has salido de la zona de riesgo. Mantente seguro y mantén RADAR abierto para monitoreo continuo.'
+            }
+          : {
+              title: 'Safety Update',
+              body: 'You have left the risk zone. Stay safe and keep RADAR open for continued monitoring.'
+            };
+      } else if (tier === 'TIER_1') {
+        // Inside zone
+        return userLanguage === 'es' 
+          ? {
+              title: 'Alerta de Zona',
+              body: 'Te encuentras dentro de una zona de riesgo. Abre RADAR para ver más información y tomar decisiones.'
+            }
+          : {
+              title: 'Zone Alert',
+              body: 'You are inside a risk zone. Open RADAR to see more information and decide your next step.'
+            };
       } else {
-        // Английский по умолчанию
-        return {
-          title: 'Zone Alert',
-          body: isInside 
-            ? 'You are inside a risk zone. Open RADAR to see more information and decide your next step.'
-            : 'You are near a risk zone. Open RADAR for more details and stay aware.'
-        };
+        // Near zone (TIER_2 or other)
+        return userLanguage === 'es' 
+          ? {
+              title: 'Alerta de Zona',
+              body: 'Estás cerca de una zona de riesgo. Abre RADAR para ver más detalles y tomar precauciones.'
+            }
+          : {
+              title: 'Zone Alert',
+              body: 'You are near a risk zone. Open RADAR for more details and stay aware.'
+            };
       }
     };
 
-    // Формируем сообщение в зависимости от tier и языка
-    const localizedTexts = getLocalizedTexts(tier, language);
-    const title = localizedTexts.title;
-    const body = localizedTexts.body;
-    let priority: string;
-
-    switch (tier) {
-      case 'TIER_1':
-        priority = 'high';
-        break;
-      default:
-        priority = 'normal';
-    }
+    const texts = getUnifiedTexts(tier, language);
 
     // Получаем FCM токен пользователя
-    const tokenData = await getFromTable('push_tokens', {
-      user_id,
-      is_active: true
-    }, 'token,device_type');
+    const { data: tokenData, error: tokenError } = await supabase
+      .from('push_tokens')
+      .select('token')
+      .eq('user_id', user_id)
+      .eq('is_active', true)
+      .order('updated_at', { ascending: false })
+      .limit(1);
 
-    if (!tokenData || tokenData.length === 0) {
+    if (tokenError || !tokenData || tokenData.length === 0) {
       return new Response(
         JSON.stringify({ error: 'No active FCM token found for user' }),
         { status: 404, headers: { 'Content-Type': 'application/json' } }
@@ -192,49 +99,31 @@ serve(async (req) => {
 
     const fcmToken = tokenData[0].token;
 
-    // Проверяем настройки уведомлений пользователя
-    const settingsData = await getFromTable('notification_settings', {
-      user_id
-    }, 'push_enabled,danger_zone_alerts');
-
-    // Если настройки найдены, проверяем разрешения
-    if (settingsData && settingsData.length > 0) {
-      const settings = settingsData[0];
-      if (!settings.push_enabled || !settings.danger_zone_alerts) {
-        return new Response(
-          JSON.stringify({ message: 'Push notifications disabled for user' }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
-        );
-      }
-    }
-
     // Формируем FCM сообщение
-    const fcmMessage: FCMMessage = {
+    const fcmMessage = {
       to: fcmToken,
       notification: {
-        title,
-        body,
+        title: texts.title,
+        body: texts.body,
         icon: 'ic_notification',
         sound: tier === 'TIER_1' ? 'danger_alert' : 'default'
       },
       data: {
         type: 'danger_zone_alert',
         tier,
-        zone_name,
-        risk_level: risk_level.toString(),
         timestamp: new Date().toISOString()
       },
       android: {
         notification: {
           channel_id: tier === 'TIER_1' ? 'danger_alerts' : 'zone_alerts',
-          priority: priority === 'high' ? 'high' : 'default',
+          priority: tier === 'TIER_1' ? 'high' : 'default',
           sound: tier === 'TIER_1' ? 'danger_alert' : 'default',
           vibrate: tier === 'TIER_1' ? [0, 300, 200, 300] : [0, 100]
         }
       }
     };
 
-    // Отправляем push-уведомление через FCM
+    // Отправляем через FCM
     const fcmResponse = await fetch('https://fcm.googleapis.com/fcm/send', {
       method: 'POST',
       headers: {
@@ -246,39 +135,24 @@ serve(async (req) => {
 
     const fcmResult = await fcmResponse.json();
 
-    // Логируем результат в базу данных
-    const logEntry = {
-      user_id,
-      notification_type: 'danger_zone_alert',
-      title,
-      body,
-      data: fcmMessage.data,
-      fcm_token: fcmToken,
-      success: fcmResponse.ok,
-      error_message: fcmResponse.ok ? null : JSON.stringify(fcmResult)
-    };
+    // Логируем результат
+    await supabase
+      .from('push_notification_logs')
+      .insert({
+        user_id,
+        notification_type: 'danger_zone_alert',
+        title: texts.title,
+        body: texts.body,
+        success: fcmResponse.ok,
+        error_message: fcmResponse.ok ? null : JSON.stringify(fcmResult)
+      });
 
-    try {
-      await insertIntoTable('push_notification_logs', logEntry);
-    } catch (logError) {
-      console.error('Failed to log notification:', logError);
-      // Продолжаем выполнение, даже если логирование не удалось
-    }
-
-    // Возвращаем результат
     if (fcmResponse.ok) {
       return new Response(
         JSON.stringify({
           success: true,
-          message: 'Danger zone push notification sent successfully',
-          fcm_result: fcmResult,
-          notification: {
-            title,
-            body,
-            tier,
-            zone_name,
-            risk_level
-          }
+          message: 'Unified danger zone notification sent successfully',
+          notification: texts
         }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
@@ -287,13 +161,12 @@ serve(async (req) => {
     }
 
   } catch (error) {
-    console.error('Error in send_danger_zone_push:', error);
+    console.error('Error in send_danger_zone_push_simple:', error);
     
     return new Response(
       JSON.stringify({
         error: 'Internal server error',
-        message: error.message,
-        timestamp: new Date().toISOString()
+        message: error.message
       }),
       { status: 500, headers: { 'Content-Type': 'application/json' } }
     );

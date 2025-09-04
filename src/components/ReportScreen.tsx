@@ -16,7 +16,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import BottomNavigation from './BottomNavigation';
 import PhotoGallery from '@/components/ui/photo-gallery';
 import { INCIDENT_DURATION_LIMITS } from '@/utils/locationUtils';
 import { getAddressFromCoordinates, getFreshAddress } from '@/utils/geocoding';
@@ -826,7 +825,7 @@ const ReportScreen = () => {
       )}
 
       {/* Нижняя навигация */}
-      <BottomNavigation />
+      {/* <BottomNavigation /> */}
     </div>
   );
 };

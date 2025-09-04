@@ -190,27 +190,32 @@ export class DangerZoneTranslations {
     return translateText('notifications.dangerZone.criticalMessage', { zoneName, distance });
   }
 
+  // NEW: Unified notification methods with call-to-action
+  static getInsideTitle(): string {
+    return translateText('notifications.dangerZone.insideTitle');
+  }
+  
+  static getInsideMessage(): string {
+    return translateText('notifications.dangerZone.insideMessage');
+  }
+  
+  static getNearTitle(): string {
+    return translateText('notifications.dangerZone.nearTitle');
+  }
+  
+  static getNearMessage(): string {
+    return translateText('notifications.dangerZone.nearMessage');
+  }
+  
   static getExitTitle(): string {
     return translateText('notifications.dangerZone.exitTitle');
   }
 
-  static getExitMessage(zoneName: string): string {
-    return translateText('notifications.dangerZone.exitMessage', { zoneName });
-  }
-  // NEW: Unified notification methods with call-to-action
-  static getInsideTitle(): string {
-    return translateText('notifications.dangerZone.unified.insideTitle');
+  static getExitMessage(): string {
+    return translateText('notifications.dangerZone.exitMessage');
   }
   
-  static getInsideMessage(): string {
-    return translateText('notifications.dangerZone.unified.insideMessage');
-  }
-  
-  static getNearTitle(): string {
-    return translateText('notifications.dangerZone.unified.nearTitle');
-  }
-  
-  static getNearMessage(): string {
-    return translateText('notifications.dangerZone.unified.nearMessage');
+  static getCallToAction(): string {
+    return translateText('notifications.dangerZone.callToAction');
   }
 } 

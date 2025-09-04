@@ -194,11 +194,11 @@ export const NotificationContainer: React.FC<NotificationContainerProps> = ({
           ))}
 
           {/* Быстрые действия для urgent уведомлений */}
-          {hasUrgent && (
-            <div className="mt-4 p-3 bg-red-900/30 border border-red-500/50 rounded-lg backdrop-blur-sm">
+          {hasUrgentNotifications && (
+            <div className="mb-3 p-2 bg-red-900/20 border border-red-500/30 rounded-lg">
               <div className="flex items-center justify-between">
                 <span className="text-red-300 text-sm font-medium animate-pulse">
-                  Критические оповещения активны
+                  {t('notifications.urgent.active') || 'Critical alerts active'}
                 </span>
                 <button
                   onClick={() => {
@@ -209,7 +209,7 @@ export const NotificationContainer: React.FC<NotificationContainerProps> = ({
                   }}
                   className="text-red-400 hover:text-red-300 text-xs underline transition-colors"
                 >
-                  Скрыть критические
+                  {t('notifications.urgent.hide') || 'Hide critical'}
                 </button>
               </div>
             </div>

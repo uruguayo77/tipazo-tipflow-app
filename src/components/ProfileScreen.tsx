@@ -7,14 +7,12 @@ import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { User, Bell, MapPin, Settings, Edit, Target, Trash2, Shield, Scale, Lock, HelpCircle, Info, Crown, Bug } from 'lucide-react';
+import { User, Bell, MapPin, Settings, Edit, Target, Trash2, Shield, Scale, Lock, HelpCircle, Info, Crown, Bug, ChevronRight } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { useTypedLanguage } from '@/i18n/hooks/useTypedLanguage';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import EditProfileDialog from './EditProfileDialog';
 import AlertRadiusDialog from './AlertRadiusDialog';
-import BottomNavigation from './BottomNavigation';
 import UserRoleBadge from './UserRoleBadge';
 import AdminPanel from './AdminPanel';
 import { useUserRole } from '@/hooks/useUserRole';
@@ -30,6 +28,7 @@ import XPGuideDialog from './XPGuideDialog';
 import BadgeDetailDialog from './BadgeDetailDialog';
 import UsernameEditDialog from './UsernameEditDialog';
 import { realtimeService } from '@/services/realtimeService';
+import { NotificationSettings } from './NotificationSettings';
 
 interface UserProfile {
   id: string;
@@ -53,7 +52,6 @@ interface UserStats {
 const ProfileScreen = () => {
   const navigate = useNavigate();
   const { t, language } = useLanguage();
-  const { t: tTyped } = useTypedLanguage();
   const { user, signOut } = useAuth();
   const { userRole, isAdmin, isMasterAdmin } = useUserRole();
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -81,6 +79,9 @@ const ProfileScreen = () => {
   const [selectedBadge, setSelectedBadge] = useState<any>(null);
   const [isBadgeDetailDialogOpen, setIsBadgeDetailDialogOpen] = useState(false);
   const [isUsernameEditDialogOpen, setIsUsernameEditDialogOpen] = useState(false);
+  const [showNotificationSettings, setShowNotificationSettings] = useState(false);
+  const [geolocationPermission, setGeolocationPermission] = useState(false);
+  const [pushNotificationPermission, setPushNotificationPermission] = useState(false);
 
   const statsChannelRef = useRef<RealtimeChannel | null>(null);
 
@@ -116,6 +117,7 @@ const ProfileScreen = () => {
     });
     loadAlertRadius();
     loadUserBadges();
+    checkPermissions();
 
     return () => {
       realtimeService.dropChannel(`user_stats_changes_${user.id}`);
@@ -487,7 +489,7 @@ const ProfileScreen = () => {
            badgeName = badge.name_es || badge.name_en || 'Insignia Desconocida';
            badgeDescription = badge.description_es || badge.description_en || '';
          } else if (currentLanguage === 'ru') {
-           badgeName = badge.name_ru || badge.name_en || 'Неизвестный бейдж';
+           badgeName = badge.name_ru || badge.name_en || 'Неизвестный значок';
            badgeDescription = badge.description_ru || badge.description_en || '';
          }
 
@@ -515,6 +517,162 @@ const ProfileScreen = () => {
     }
   };
 
+  const checkPermissions = async () => {
+    if (navigator.permissions) {
+      try {
+        const result = await navigator.permissions.query({ name: 'geolocation' });
+        setGeolocationPermission(result.state === 'granted');
+      } catch (e) {
+        console.error('Error checking geolocation permission:', e);
+        setGeolocationPermission(false);
+      }
+
+      try {
+        const result = await navigator.permissions.query({ name: 'notifications' });
+        setPushNotificationPermission(result.state === 'granted');
+      } catch (e) {
+        console.error('Error checking push notification permission:', e);
+        setPushNotificationPermission(false);
+      }
+    } else {
+      // Fallback for older browsers
+      setGeolocationPermission(true); // Assume granted for simplicity
+      setPushNotificationPermission(true); // Assume granted for simplicity
+    }
+  };
+
+  const handleRequestGeolocationPermission = async () => {
+    if (navigator.permissions) {
+      try {
+        const result = await navigator.permissions.query({ name: 'geolocation' });
+        if (result.state === 'prompt') {
+          await navigator.geolocation.getCurrentPosition(
+            () => {
+              setGeolocationPermission(true);
+              toast({
+                title: t('geolocationGranted'),
+                description: t('geolocationMessage'),
+              });
+            },
+            () => {
+              setGeolocationPermission(false);
+              toast({
+                title: t('geolocationDenied'),
+                description: t('geolocationMessage'),
+                variant: 'destructive',
+              });
+            }
+          );
+        } else if (result.state === 'granted') {
+          setGeolocationPermission(true);
+          toast({
+            title: t('geolocationActive'),
+            description: t('geolocationMessage'),
+          });
+        } else {
+          setGeolocationPermission(false);
+          toast({
+            title: t('geolocationInactive'),
+            description: t('geolocationMessage'),
+            variant: 'destructive',
+          });
+        }
+      } catch (e) {
+        console.error('Error requesting geolocation permission:', e);
+        setGeolocationPermission(false);
+        toast({
+          title: t('errorTitle'),
+          description: t('geolocationError'),
+          variant: 'destructive',
+        });
+      }
+    } else {
+      // Fallback for older browsers
+      if (navigator.geolocation) {
+        try {
+          await navigator.geolocation.getCurrentPosition(
+            () => {
+              setGeolocationPermission(true);
+              toast({
+                title: t('geolocationGranted'),
+                description: t('geolocationMessage'),
+              });
+            },
+            () => {
+              setGeolocationPermission(false);
+              toast({
+                title: t('geolocationDenied'),
+                description: t('geolocationMessage'),
+                variant: 'destructive',
+              });
+            }
+          );
+        } catch (e) {
+          console.error('Error requesting geolocation permission (fallback):', e);
+          setGeolocationPermission(false);
+          toast({
+            title: t('errorTitle'),
+            description: t('geolocationError'),
+            variant: 'destructive',
+          });
+        }
+      } else {
+        setGeolocationPermission(false);
+        toast({
+          title: t('geolocationUnavailable'),
+          description: t('geolocationMessage'),
+          variant: 'destructive',
+        });
+      }
+    }
+  };
+
+  const handleRequestPushPermission = async () => {
+    if (Notification.permission === 'granted') {
+      setPushNotificationPermission(true);
+      toast({
+        title: t('pushNotificationActive'),
+        description: t('pushNotificationMessage'),
+      });
+      return;
+    }
+
+    if (Notification.permission !== 'denied') {
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission === 'granted') {
+          setPushNotificationPermission(true);
+          toast({
+            title: t('pushNotificationGranted'),
+            description: t('pushNotificationMessage'),
+          });
+        } else {
+          setPushNotificationPermission(false);
+          toast({
+            title: t('pushNotificationDenied'),
+            description: t('pushNotificationMessage'),
+            variant: 'destructive',
+          });
+        }
+      } catch (e) {
+        console.error('Error requesting push notification permission:', e);
+        setPushNotificationPermission(false);
+        toast({
+          title: t('errorTitle'),
+          description: t('pushNotificationError'),
+          variant: 'destructive',
+        });
+      }
+    } else {
+      setPushNotificationPermission(false);
+      toast({
+        title: t('pushNotificationDenied'),
+        description: t('pushNotificationMessage'),
+        variant: 'destructive',
+      });
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-dark flex items-center justify-center">
@@ -534,6 +692,11 @@ const ProfileScreen = () => {
   // Show Admin Panel if requested
   if (showAdminPanel) {
     return <AdminPanel onBack={() => setShowAdminPanel(false)} />;
+  }
+
+  // Show Notification Settings if requested
+  if (showNotificationSettings) {
+    return <NotificationSettings onBack={() => setShowNotificationSettings(false)} />;
   }
 
   return (
@@ -593,7 +756,7 @@ const ProfileScreen = () => {
                       onClick={() => setIsUsernameEditDialogOpen(true)}
                       className="bg-gradient-to-r from-slate-700/50 via-gray-700/50 to-slate-600/50 border border-gray-600/30 rounded-xl px-3 py-1.5 hover:from-slate-600/60 hover:via-gray-600/60 hover:to-slate-500/60 transition-all duration-200 text-sm flex items-center gap-2 group shadow-md"
                     >
-                      <span className="text-gray-300 group-hover:text-white transition-colors">{tTyped('profile.usernameEdit')}</span>
+                      <span className="text-gray-300 group-hover:text-white transition-colors">{t('usernameEdit')}</span>
                       <Edit className="w-3 h-3 text-gray-400 group-hover:text-white transition-colors" />
                     </button>
                   )}
@@ -609,7 +772,7 @@ const ProfileScreen = () => {
                 ) : (
                   <div className="mt-2">
                     <p className="text-gray-500 text-xs italic">
-                      {tTyped('profile.noBioYet')} 
+                      {t('noBioYet')} 
                     </p>
                   </div>
                 )}
@@ -618,7 +781,7 @@ const ProfileScreen = () => {
                   <UserRoleBadge role={userRole} size="md" />
                   {(isAdmin() || isMasterAdmin()) && (
                     <Badge className="bg-gradient-to-r from-purple-600 to-blue-600 text-white text-[10px] px-1.5 py-0.5 sm:text-xs sm:px-2 sm:py-1 whitespace-nowrap">
-                      {t('adminActions')}
+                      Admin Actions
                     </Badge>
                   )}
                 </div>
@@ -870,37 +1033,112 @@ const ProfileScreen = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-white font-medium">{t('nearbyIncidents')}</div>
-                <div className="text-sm text-gray-400">{t('nearbyIncidentsDesc')}</div>
+            {/* Permission Indicators */}
+            <div className="space-y-3 border-b border-border pb-4">
+              <div className="text-sm text-gray-400 mb-2">
+                {t('permissionStatus')}
               </div>
-              <Switch
-                checked={notifications.nearby}
-                onCheckedChange={() => toggleNotification('nearby')}
-              />
+              
+              {/* Geolocation Permission */}
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-white font-medium">{t('geolocationPermission')}</div>
+                  <div className="text-sm text-gray-400">{t('geolocationDesc')}</div>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRequestGeolocationPermission}
+                  className={`
+                    ${geolocationPermission ? 
+                      'border-green-500 text-green-500 hover:bg-green-500 hover:text-white' : 
+                      'border-red-500 text-red-500 hover:bg-red-500 hover:text-white'
+                    }
+                  `}
+                >
+                  {geolocationPermission ? t('geolocationActive') : t('geolocationInactive')}
+                </Button>
+              </div>
+
+              {/* Push Notification Permission */}
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-white font-medium">{t('pushNotificationPermission')}</div>
+                  <div className="text-sm text-gray-400">{t('pushNotificationDesc')}</div>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRequestPushPermission}
+                  className={`
+                    ${pushNotificationPermission ? 
+                      'border-green-500 text-green-500 hover:bg-green-500 hover:text-white' : 
+                      'border-red-500 text-red-500 hover:bg-red-500 hover:text-white'
+                    }
+                  `}
+                >
+                  {pushNotificationPermission ? t('pushNotificationActive') : t('pushNotificationInactive')}
+                </Button>
+              </div>
             </div>
 
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-white font-medium">{t('emergencySituations')}</div>
-                <div className="text-sm text-gray-400">{t('emergencySituationsDesc')}</div>
+            {/* Notification Type Toggles */}
+            <div className="space-y-3">
+              <div className="text-sm text-gray-400 mb-2">
+                {t('notificationTypes')}
               </div>
-              <Switch
-                checked={notifications.emergency}
-                onCheckedChange={() => toggleNotification('emergency')}
-              />
-            </div>
+              
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-white font-medium">{t('nearbyIncidents')}</div>
+                  <div className="text-sm text-gray-400">{t('nearbyIncidentsDesc')}</div>
+                </div>
+                <Switch
+                  checked={notifications.nearby}
+                  onCheckedChange={() => toggleNotification('nearby')}
+                />
+              </div>
 
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-white font-medium">{t('updates')}</div>
-                <div className="text-sm text-gray-400">{t('updatesDesc')}</div>
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-white font-medium">{t('emergencySituations')}</div>
+                  <div className="text-sm text-gray-400">{t('emergencySituationsDesc')}</div>
+                </div>
+                <Switch
+                  checked={notifications.emergency}
+                  onCheckedChange={() => toggleNotification('emergency')}
+                />
               </div>
-              <Switch
-                checked={notifications.updates}
-                onCheckedChange={() => toggleNotification('updates')}
-              />
+
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-white font-medium">{t('updates')}</div>
+                  <div className="text-sm text-gray-400">{t('updatesDesc')}</div>
+                </div>
+                <Switch
+                  checked={notifications.updates}
+                  onCheckedChange={() => toggleNotification('updates')}
+                />
+              </div>
+            </div>
+            
+            {/* Advanced Settings Button */}
+            <div className="pt-3 border-t border-border">
+              <div className="text-sm text-gray-400 mb-3">
+                {t('notificationSettingsDesc')}
+              </div>
+              
+              <Button
+                onClick={() => setShowNotificationSettings(true)}
+                variant="outline"
+                className="w-full justify-between text-white border-border hover:bg-dark-light hover:border-white/50 transition-all duration-200"
+              >
+                <div className="flex items-center">
+                  <Settings className="w-4 h-4 mr-2" />
+                  {t('notificationSettings')}
+                </div>
+                <ChevronRight className="w-4 h-4" />
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -1031,7 +1269,7 @@ const ProfileScreen = () => {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-dark-light p-3 rounded-lg">
+                <div className="border border-input bg-background hover:bg-accent hover:text-accent-foreground p-3 rounded-lg transition-colors">
                   <h4 className="text-sm font-medium text-white mb-1">Access Rights</h4>
                   <ul className="text-xs text-gray-400 space-y-1">
                     <li>• Delete incidents</li>
@@ -1042,7 +1280,7 @@ const ProfileScreen = () => {
                   </ul>
                 </div>
                 
-                <div className="bg-dark-light p-3 rounded-lg">
+                <div className="border border-input bg-background hover:bg-accent hover:text-accent-foreground p-3 rounded-lg transition-colors">
                   <h4 className="text-sm font-medium text-white mb-1">Statistics</h4>
                   <div className="text-xs text-gray-400 space-y-1">
                     <div>Role: <span className="text-white">{userRole === 'master_admin' ? 'Master Admin' : 'Admin'}</span></div>
@@ -1053,8 +1291,9 @@ const ProfileScreen = () => {
 
               {/* Admin Panel Button */}
               <Button
+                variant="outline"
                 onClick={() => setShowAdminPanel(true)}
-                className="w-full bg-[#83c2e5] hover:bg-[#83c2e5]/90 text-white py-3"
+                className="w-full justify-start text-gray-400 hover:text-white py-3"
               >
                 <Settings className="w-4 h-4 mr-2" />
                 Open Admin Panel
@@ -1143,8 +1382,6 @@ const ProfileScreen = () => {
         onUsernameUpdate={handleUsernameUpdate}
       />
 
-      {/* Нижняя навигация */}
-      <BottomNavigation />
     </div>
   );
 };

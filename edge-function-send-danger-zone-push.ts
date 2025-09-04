@@ -78,7 +78,7 @@ serve(async (req) => {
       
       if (userLanguage === 'es') {
         return {
-          title: 'Zone Alert',
+          title: 'Alerta de Zona',
           body: isInside 
             ? 'Te encuentras dentro de una zona de riesgo. Abre RADAR para ver más información y tomar decisiones.'
             : 'Estás cerca de una zona de riesgo. Abre RADAR para ver más detalles y tomar precauciones.'

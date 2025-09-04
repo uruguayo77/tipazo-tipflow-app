@@ -4,7 +4,7 @@ import { navigation } from './navigation';
 import { community } from './community';
 import { incidents } from './incidents';
 import { wanted } from './wanted';
-import { profile } from './profile';
+import { profileEs as profile } from './profile';
 import { notificationsEs as notifications } from './notifications';
 import { friendsEs as friends } from './friends';
 import { common } from './common';

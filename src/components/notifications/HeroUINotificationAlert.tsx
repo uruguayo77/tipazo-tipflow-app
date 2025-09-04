@@ -158,49 +158,52 @@ export const HeroUINotificationAlert: React.FC<NotificationAlertProps> = ({
   const getLocalizedTitle = () => {
     if (title) return title;
     
-    // Fallback заголовки для типов уведомлений
+    // Унифицированные fallback заголовки
     switch (type) {
       case 'zone_entry':
-        return t('notifications.zone_entry.title');
-      case 'time_risk':
-        return t('notifications.time_risk.title');
+        return t('notifications.unified.zone_entry.title') || 'Zone Alert';
       case 'incident_nearby':
-        return t('notifications.incident_nearby.title');
+        return t('notifications.unified.incidentNearby.title') || 'Security Alert';
+      case 'time_risk':
       case 'weather_risk':
-        return t('notifications.weather_risk.title');
+        return t('notifications.unified.incidentNearby.title') || 'Security Alert';
       case 'success':
-        return t('notifications.success.title');
+        return t('notifications.success.title') || 'Success';
       case 'error':
-        return t('notifications.error.title');
+        return t('notifications.error.title') || 'Error';
       default:
-        return t('notifications.default.title');
+        return t('notifications.unified.system.title') || 'RADAR Update';
     }
   };
 
   const getLocalizedMessage = () => {
     if (message) return message;
     
-    // Fallback сообщения
+    // Унифицированные fallback сообщения
     switch (type) {
       case 'zone_entry':
-        return t('notifications.zone_entry.message');
+        return t('notifications.unified.zone_entry.message') || 'You are inside a risk zone. Open RADAR for more information.';
+      case 'incident_nearby':
+        return t('notifications.unified.incidentNearby.message') || 'An incident has been reported in your area. Open RADAR to stay informed.';
       case 'time_risk':
-        return t('notifications.time_risk.message');
+      case 'weather_risk':
+        return t('notifications.unified.incidentNearby.message') || 'An incident has been reported in your area. Open RADAR to stay informed.';
       default:
-        return t('notifications.default.message');
+        return t('notifications.unified.system.message') || 'There\'s a system update. Open RADAR for more information.';
     }
   };
 
   const getLocalizedActionText = () => {
     if (actionText) return actionText;
     
+    // Унифицированные призывы к действию
     switch (type) {
       case 'zone_entry':
-        return t('notifications.zone_entry.action');
+        return t('notifications.unified.zone_entry.callToAction') || 'Open RADAR for details';
       case 'incident_nearby':
-        return t('notifications.incident_nearby.action');
+        return t('notifications.unified.incidentNearby.callToAction') || 'Open RADAR for details';
       default:
-        return t('notifications.default.action');
+        return t('notifications.unified.system.callToAction') || 'Open RADAR for info';
     }
   };
 

@@ -1,10 +1,8 @@
 import React from 'react';
 import { Badge } from '@/components/ui/badge';
-import { useLanguage } from '@/contexts/LanguageContext';
 import { Crown, Shield, User } from 'lucide-react';
-import type { Database } from '@/integrations/supabase/types';
 
-type UserRole = Database['public']['Enums']['app_role'];
+type UserRole = 'user' | 'admin' | 'master_admin';
 
 interface UserRoleBadgeProps {
   role: UserRole;
@@ -17,28 +15,27 @@ const UserRoleBadge: React.FC<UserRoleBadgeProps> = ({
   size = 'sm', 
   showIcon = true 
 }) => {
-  const { t } = useLanguage();
-
+  // Роли всегда отображаются на английском языке независимо от выбранного языка интерфейса
   const getRoleConfig = (role: UserRole) => {
     const iconSize = size === 'xs' ? 'w-2 h-2' : 'w-3 h-3';
     
     switch (role) {
       case 'master_admin':
         return {
-          label: t('masterAdmin'),
+          label: 'Master Admin', // Фиксированное английское название
           className: 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white border-yellow-400',
           icon: <Crown className={iconSize} />
         };
       case 'admin':
         return {
-          label: t('admin'),
+          label: 'Admin', // Фиксированное английское название
           className: 'bg-gradient-to-r from-blue-600 to-purple-600 text-white border-blue-400',
           icon: <Shield className={iconSize} />
         };
       case 'user':
       default:
         return {
-          label: t('user'),
+          label: 'User', // Фиксированное английское название
           className: 'bg-gray-600 text-white border-gray-500',
           icon: <User className={iconSize} />
         };

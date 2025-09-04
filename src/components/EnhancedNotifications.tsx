@@ -55,16 +55,20 @@ const EnhancedNotifications: React.FC<EnhancedNotificationsProps> = ({
     }
   };
 
-  // Все метки типов уведомлений остаются на испанском
+  // Унифицированные метки типов уведомлений
   const getTypeLabel = (type: SmartNotification['type']) => {
     switch (type) {
-      case 'zone_entry': return 'Zona de Riesgo';
-      case 'time_risk': return 'Alerta Temporal';
-      case 'incident_nearby': return 'Incidente Cercano';
-      case 'weather_risk': return 'Riesgo Climático';
-      case 'crowd_density': return 'Multitud';
-      case 'ai_prediction': return 'Predicción IA';
-      default: return type;
+      case 'zone_entry': return 'Alerta de Zona';
+      case 'incident_nearby': return 'Alerta de Seguridad';
+      case 'friend_request': return 'Solicitud de Amistad';
+      case 'community': return 'Actualización de Comunidad';
+      case 'emergency': return 'Alerta de Emergencia';
+      case 'traffic_alert': return 'Actualización de Tráfico';
+      case 'time_risk': return 'Alerta de Seguridad';
+      case 'weather_risk': return 'Alerta de Seguridad';
+      case 'crowd_density': return 'Alerta de Seguridad';
+      case 'ai_prediction': return 'Alerta de Seguridad';
+      default: return 'Alerta de RADAR';
     }
   };
 

@@ -1,11 +1,12 @@
-import React, { useEffect, useState, useRef } from 'react';
-import type { RealtimeChannel } from '@supabase/supabase-js';
-import { SmartNotification } from '@/types/notifications';
+import React, { useEffect, useRef } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/contexts/AuthContext';
+import { SmartNotification, UserLocation } from '@/types/notifications';
 import { filterActiveIncidents } from '@/utils/locationUtils';
 import { realtimeService } from '@/services/realtimeService';
+import { RealtimeChannel } from '@supabase/supabase-js';
+import { UnifiedNotificationService } from '@/services/unifiedNotificationService';
 
 interface SmartNotificationsProps {
   userLocation: { lat: number; lng: number } | null;
@@ -93,12 +94,15 @@ const SmartNotifications: React.FC<SmartNotificationsProps> = ({
           const shouldInclude = !showNearbyOnly || distance <= alertRadius;
 
           if (shouldInclude) {
+            // Получаем унифицированные тексты
+            const unifiedTexts = UnifiedNotificationService.getIncidentNotification();
+            
             const notification: SmartNotification = {
               id: `incident_${incident.id}`,
               type: 'incident_nearby',
-              title: `⚠️ ${getIncidentTypeText(incident.incident_type)}`,
-              message: `${incident.title} - ${Math.round(distance)}m de ti`,
-              priority: getPriorityByIncidentType(incident.incident_type),
+              title: unifiedTexts.title,
+              message: unifiedTexts.message,
+              priority: UnifiedNotificationService.getPriorityByType('incident'),
               location: {
                 lat: Number(incident.latitude),
                 lng: Number(incident.longitude),
@@ -106,7 +110,7 @@ const SmartNotifications: React.FC<SmartNotificationsProps> = ({
               },
               timestamp: new Date(incident.created_at),
               actionRequired: false,
-              suggestedActions: ['Mantente alerta', 'Considera rutas alternativas'],
+              suggestedActions: [unifiedTexts.callToAction],
               aiConfidence: 0.95
             };
 

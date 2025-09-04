@@ -272,8 +272,14 @@ export class DangerZoneMonitoringService {
           } else if (newTier === 'nearby') {
             await this.sendUnifiedNotification(barrio, userLocation, false);
             this.updateZoneStateAfterNotification(zoneId, newTier, distance);
+          } else if (newTier === 'safe') {
+            // Проверяем был ли пользователь в зоне риска перед этим
+            const state = this.getOrCreateZoneState(zoneId);
+            if (state.currentTier === 'inside' || state.currentTier === 'nearby') {
+              await this.sendExitNotification(barrio, userLocation);
+              this.updateZoneStateAfterNotification(zoneId, newTier, distance);
+            }
           }
-          // Для tier 'safe' уведомления не отправляем
         } else {
           // Обновляем состояние даже если уведомление не отправляем (для счетчиков стабильности)
           const state = this.getOrCreateZoneState(zoneId);
@@ -463,6 +469,29 @@ export class DangerZoneMonitoringService {
     await this.pushService.sendLocalNotification(notification);
   }
 
+  // Отправляем уведомление о выходе из опасного района
+  private async sendExitNotification(barrio: Barrio, userLocation: UserLocation): Promise<void> {
+    const notification: LocalNotification = {
+      id: `barrio_exit_${barrio.id}`,
+      type: 'zone_entry', // Используем существующий тип для консистентности
+      title: DangerZoneTranslations.getExitTitle(),
+      message: DangerZoneTranslations.getExitMessage(),
+      priority: 'low', // Выход - обычное событие
+      location: {
+        lat: userLocation.lat,
+        lng: userLocation.lng,
+        address: 'Left danger zone' // Упрощенное название
+      },
+      timestamp: new Date(),
+      actionRequired: false,
+      suggestedActions: [],
+      aiConfidence: 0.85
+    };
+
+    console.log(`🚪 Sending exit notification for zone ${barrio.id}`);
+    await this.pushService.sendLocalNotification(notification);
+  }
+
   // ==================== НОВАЯ УНИФИЦИРОВАННАЯ СИСТЕМА УВЕДОМЛЕНИЙ ====================
   
   /**
@@ -511,33 +540,17 @@ export class DangerZoneMonitoringService {
    */
   private getUnifiedNotificationTexts(isInside: boolean, language: string): { title: string; message: string } {
     if (isInside) {
-      // Тексты для нахождения внутри зоны
-      if (language === 'es') {
-        return {
-          title: 'Zone Alert',
-          message: 'Te encuentras dentro de una zona de riesgo. Abre RADAR para ver más información y tomar decisiones.'
-        };
-      } else {
-        // По умолчанию английский
-        return {
-          title: 'Zone Alert',
-          message: 'You are inside a risk zone. Open RADAR to see more information and decide your next step.'
-        };
-      }
+      // Используем новые унифицированные методы для состояния "внутри зоны"
+      return {
+        title: DangerZoneTranslations.getInsideTitle(),
+        message: DangerZoneTranslations.getInsideMessage()
+      };
     } else {
-      // Тексты для приближения к зоне
-      if (language === 'es') {
-        return {
-          title: 'Zone Alert',
-          message: 'Estás cerca de una zona de riesgo. Abre RADAR para ver más detalles y tomar precauciones.'
-        };
-      } else {
-        // По умолчанию английский
-        return {
-          title: 'Zone Alert',
-          message: 'You are near a risk zone. Open RADAR for more details and stay aware.'
-        };
-      }
+      // Используем новые унифицированные методы для состояния "рядом с зоной"
+      return {
+        title: DangerZoneTranslations.getNearTitle(),
+        message: DangerZoneTranslations.getNearMessage()
+      };
     }
   }
 

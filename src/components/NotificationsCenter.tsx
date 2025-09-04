@@ -19,7 +19,7 @@ interface NotificationsCenterProps {
 const NotificationsCenter: React.FC<NotificationsCenterProps> = ({ onNotificationClick }) => {
   const { language } = useLanguage();
   const t = language === 'en' ? enLocale.notifications : esLocale.notifications;
-  const { stats, markAllAsRead } = useNotifications();
+  const { stats, markAllAsRead, markAsRead, refreshStats } = useNotifications();
   
   // State
   const [filter, setFilter] = useState<NotificationFilter>({ type: 'all' });
@@ -69,7 +69,7 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({ onNotificatio
       setNotifications(prev => 
         prev.map(n => n.id === notification.id ? { ...n, is_read: true } : n)
       );
-      setStats(prev => ({ ...prev, unread: prev.unread - 1 }));
+      markAsRead(notification.id);
     }
     
     if (onNotificationClick) {
@@ -124,19 +124,19 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({ onNotificatio
           <TabsTrigger value="all" className="flex items-center gap-2 text-sm">
             {t.all}
             <Badge variant="secondary" className="text-xs h-4 px-1">
-              {stats.total}
+              {stats?.total || 0}
             </Badge>
           </TabsTrigger>
           <TabsTrigger value="unread" className="flex items-center gap-2 text-sm">
             {t.unread}
             <Badge variant="secondary" className="text-xs h-4 px-1">
-              {stats.unread}
+              {stats?.unread || 0}
             </Badge>
           </TabsTrigger>
           <TabsTrigger value="archived" className="flex items-center gap-2 text-sm">
             {t.archive}
             <Badge variant="secondary" className="text-xs h-4 px-1">
-              {stats.archived}
+              {stats?.archived || 0}
             </Badge>
           </TabsTrigger>
         </TabsList>

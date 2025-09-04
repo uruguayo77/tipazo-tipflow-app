@@ -24,7 +24,6 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import LanguageToggle from './LanguageToggle';
-import BottomNavigation from './BottomNavigation';
 import CommunityThreadList from './CommunityThreadList';
 import { CommunityChat } from './CommunityChat';
 import UserRoleBadge from './UserRoleBadge';
@@ -275,7 +274,8 @@ const CommunityScreen = () => {
             onBack={() => setSelectedThreadId(null)}
           />
         </div>
-        <BottomNavigation />
+        {/* Fixed Bottom Navigation */}
+        {/* Навигация уже включена в Layout, убираем отсюда */}
       </div>
     );
   }
@@ -605,9 +605,7 @@ const CommunityScreen = () => {
       </div>
 
       {/* Fixed Bottom Navigation */}
-      <div className="fixed bottom-0 left-0 right-0 z-50">
-        <BottomNavigation />
-      </div>
+      {/* Навигация уже включена в Layout, убираем отсюда */}
     </div>
   );
 };

@@ -15,7 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Plus, Search, User, MapPin, Calendar as CalendarIcon, Phone, Camera, X, Trash2, Edit, MoreVertical, CheckCircle, XCircle } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import LanguageToggle from './LanguageToggle';
-import BottomNavigation from './BottomNavigation';
+import UserDisplayWrapper from './UserDisplayWrapper';
 import { useWantedPersons } from '@/hooks/useWantedPersons';
 import { useUserRole } from '@/hooks/useUserRole';
 import { supabase } from '@/integrations/supabase/client';
@@ -635,8 +635,6 @@ const WantedScreen = () => {
           </div>
         )}
       </div>
-
-      <BottomNavigation />
 
       {/* Диалог для просмотра деталей */}
       <WantedPersonDetailDialog 

@@ -40,11 +40,11 @@ const BottomNavigation = () => {
   };
 
   return (
-    <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 inline-flex left-0 mx-auto justify-between bg-card/60 w-11/12 rounded-3xl border border-white/20 backdrop-blur-2xl shadow-lg shadow-black/20">
+    <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-[92%] max-w-[380px] min-w-[320px] mx-auto flex justify-between bg-card/60 rounded-3xl border border-white/20 backdrop-blur-2xl shadow-lg shadow-black/20 z-50">
       <button
         key="main-nav"
         onClick={() => navigate('/main')}
-        className={`inline-flex flex-col items-center text-xs font-medium py-3 px-4 flex-grow ${getButtonClass('/main')}`}
+        className={`inline-flex flex-col items-center text-xs font-medium py-3 px-2 flex-1 ${getButtonClass('/main')}`}
       >
         <MapIcon />
         <span className="mt-1">{t('map')}</span>
@@ -53,7 +53,7 @@ const BottomNavigation = () => {
       <button
         key="community-nav"
         onClick={() => navigate('/community')}
-        className={`inline-flex flex-col items-center text-xs font-medium py-3 px-4 flex-grow ${getButtonClass('/community')}`}
+        className={`inline-flex flex-col items-center text-xs font-medium py-3 px-2 flex-1 ${getButtonClass('/community')}`}
       >
         <CommunityIcon />
         <span className="mt-1">{t('community')}</span>
@@ -64,7 +64,7 @@ const BottomNavigation = () => {
       <button 
         key="report-nav"
         onClick={() => navigate('/report')}
-        className="relative inline-flex flex-col items-center text-xs font-medium text-white py-3 px-6 flex-grow"
+        className="relative inline-flex flex-col items-center text-xs font-medium text-white py-3 px-2 flex-1"
       >
         <div className="absolute bottom-5 p-3 rounded-full border-4 border-white/20 bg-[#f3533b] hover:bg-[#f3533b]/90 shadow-lg shadow-[#f3533b]/40 animate-pulse-danger">
           <ReportIcon />
@@ -74,7 +74,7 @@ const BottomNavigation = () => {
       <button
         key="wanted-nav"
         onClick={() => navigate('/wanted')}
-        className={`inline-flex flex-col items-center text-xs font-medium py-3 px-4 flex-grow ${getButtonClass('/wanted')}`}
+        className={`inline-flex flex-col items-center text-xs font-medium py-3 px-2 flex-1 ${getButtonClass('/wanted')}`}
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" className="w-7 h-7">
           <g clipPath="url(#clip0_3111_32745)">
@@ -95,7 +95,7 @@ const BottomNavigation = () => {
       <button
         key="profile-nav"
         onClick={() => navigate('/profile')}
-        className={`inline-flex flex-col items-center text-xs font-medium py-3 px-4 flex-grow ${getButtonClass('/profile')}`}
+        className={`inline-flex flex-col items-center text-xs font-medium py-3 px-2 flex-1 ${getButtonClass('/profile')}`}
       >
         <ProfileIcon />
         <span className="mt-1">{t('profile')}</span>

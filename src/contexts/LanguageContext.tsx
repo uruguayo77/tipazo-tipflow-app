@@ -6,13 +6,17 @@ interface LanguageContextType {
   t: (key: string, options?: { [key: string]: string | number }) => string;
 }
 
-const LanguageContext = createContext<LanguageContextType>({
-  language: 'en',
-  setLanguage: () => {},
-  t: (key: string) => key
-});
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-export const useLanguage = () => useContext(LanguageContext);
+function useLanguage() {
+  const context = useContext(LanguageContext);
+  if (!context) {
+    throw new Error('useLanguage must be used within a LanguageProvider');
+  }
+  return context;
+}
+
+export { useLanguage };
 
 const translations: { [key: string]: { [key: string]: string } } = {
   en: {
@@ -582,6 +586,45 @@ const translations: { [key: string]: { [key: string]: string } } = {
     // Historical incident popup labels
     typeLabel: 'Type',
     dateLabel: 'Date',
+    
+    // Notification Settings
+    notificationSettings: 'Notification Settings',
+    proximityNotifications: 'Safety & Incidents',
+    proximityNotificationsDesc: 'Notifications about nearby incidents, emergency alerts and activity',
+    incidentNearby: 'Incidents Nearby',
+    incidentNearbyDesc: 'Alert when dangerous incidents are reported near you',
+    friendNearby: 'Friends Nearby',
+    friendNearbyDesc: 'Notify when friends are in your vicinity',
+    areaActivity: 'Area Activity',
+    areaActivityDesc: 'Updates about high incident activity in your area',
+    adminNotifications: 'Administration',
+    adminNotificationsDesc: 'System and administrative notifications',
+    adminAction: 'Admin Actions',
+    adminActionDesc: 'Notifications about administrative actions and updates',
+    emergencyAlert: 'Emergency Alerts',
+    emergencyAlertDesc: 'Critical emergency notifications and warnings',
+    socialNotifications: 'Social & Community',
+    socialNotificationsDesc: 'Notifications about friends and community interactions',
+    friendRequest: 'Friend Requests',
+    friendRequestDesc: 'Notifications when someone sends you a friend request',
+    messageReceived: 'Messages Received',
+    messageReceivedDesc: 'Notifications when you receive a new message',
+    notificationSettingsUpdated: 'Settings Updated',
+    notificationSettingsSaved: 'Notification settings saved successfully',
+    notificationSettingsError: 'Error updating notification settings',
+    
+    // Profile section missing translations (only unique ones)
+    permissionStatus: 'Permission Status',
+    geolocationPermission: 'Location Access',
+    geolocationDesc: 'Required for incident alerts and safety features',
+    geolocationActive: 'Active',
+    geolocationInactive: 'Not Active',
+    pushNotificationPermission: 'Push Notifications',
+    pushNotificationDesc: 'Required to receive safety alerts and updates',
+    pushNotificationActive: 'Active',
+    pushNotificationInactive: 'Not Active',
+    notificationTypes: 'Notification Types',
+    notificationSettingsDesc: 'Configure detailed notification preferences by categories',
   },
   
   es: {
@@ -1151,6 +1194,45 @@ const translations: { [key: string]: { [key: string]: string } } = {
     // Historical incident popup labels
     typeLabel: 'Tipo',
     dateLabel: 'Fecha',
+    
+    // Notification Settings
+    notificationSettings: 'Configuración de Notificaciones',
+    proximityNotifications: 'Seguridad e Incidentes',
+    proximityNotificationsDesc: 'Notificaciones sobre incidentes cercanos, alertas de emergencia y actividad',
+    incidentNearby: 'Incidentes Cercanos',
+    incidentNearbyDesc: 'Alertar cuando se reporten incidentes peligrosos cerca de ti',
+    friendNearby: 'Amigos Cercanos',
+    friendNearbyDesc: 'Notificar cuando amigos estén en tu proximidad',
+    areaActivity: 'Actividad del Área',
+    areaActivityDesc: 'Actualizaciones sobre alta actividad de incidentes en tu área',
+    adminNotifications: 'Administración',
+    adminNotificationsDesc: 'Notificaciones del sistema y administrativas',
+    adminAction: 'Acciones de Admin',
+    adminActionDesc: 'Notificaciones sobre acciones administrativas y actualizaciones',
+    emergencyAlert: 'Alertas de Emergencia',
+    emergencyAlertDesc: 'Notificaciones críticas de emergencia y advertencias',
+    socialNotifications: 'Social y Comunidad',
+    socialNotificationsDesc: 'Notificaciones sobre amigos e interacciones de la comunidad',
+    friendRequest: 'Solicitudes de Amistad',
+    friendRequestDesc: 'Notificaciones cuando alguien te envía una solicitud de amistad',
+    messageReceived: 'Mensajes Recibidos',
+    messageReceivedDesc: 'Notificaciones cuando recibes un nuevo mensaje',
+    notificationSettingsUpdated: 'Configuración Actualizada',
+    notificationSettingsSaved: 'Configuración de notificaciones guardada exitosamente',
+    notificationSettingsError: 'Error al actualizar configuración de notificaciones',
+    
+    // Profile section missing translations (only unique ones)
+    permissionStatus: 'Estado de Permisos',
+    geolocationPermission: 'Acceso a Ubicación',
+    geolocationDesc: 'Requerido para alertas de incidentes y funciones de seguridad',
+    geolocationActive: 'Activo',
+    geolocationInactive: 'No Activo',
+    pushNotificationPermission: 'Notificaciones Push',
+    pushNotificationDesc: 'Requerido para recibir alertas de seguridad y actualizaciones',
+    pushNotificationActive: 'Activo',
+    pushNotificationInactive: 'No Activo',
+    notificationTypes: 'Tipos de Notificaciones',
+    notificationSettingsDesc: 'Configurar preferencias detalladas de notificaciones por categorías',
   }
 };
 

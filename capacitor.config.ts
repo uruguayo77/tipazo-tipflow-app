@@ -1,7 +1,7 @@
 import { CapacitorConfig } from '@capacitor/core';
 
 const config: CapacitorConfig = {
-  appId: 'com.radar.safety',
+  appId: 'com.radar.safety.v2',
   appName: 'Radar',
   webDir: 'dist',
   server: {

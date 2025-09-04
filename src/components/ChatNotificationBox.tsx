@@ -92,17 +92,17 @@ const ChatNotificationBox: React.FC<ChatNotificationBoxProps> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/10 z-40"
+              className="fixed inset-0 bg-black/20 z-[60]"
               onClick={() => setIsOpen(false)}
             />
             
-            {/* Modal Content - Optimized for less transparency and narrower width */}
+            {/* Modal Content - Optimized for better positioning and responsive height */}
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: -10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: -10 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="fixed top-1 right-1 bg-card/98 backdrop-blur-2xl border border-border/50 rounded-2xl shadow-2xl overflow-hidden flex flex-col w-[350px] h-[600px] z-50"
+              className="fixed top-2 right-2 bg-card/95 backdrop-blur-2xl border border-border/50 rounded-2xl shadow-2xl overflow-hidden flex flex-col w-[350px] max-w-[calc(100vw-16px)] max-h-[calc(100vh-120px)] min-h-[400px] z-[61]"
             >
               {/* Header */}
               <div className="flex items-center justify-between px-4 py-3 border-b border-border/30 flex-shrink-0">

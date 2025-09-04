@@ -127,4 +127,62 @@ export const profileEn: TranslationModule = {
   usernameSave: 'Save',
   usernameCancel: 'Cancel',
   noBioYet: 'No bio added yet...',
+  
+  // Statistics
+  statistics: 'Statistics',
+  days: 'days',
+  reports: 'Reports',
+  
+  // Notification settings
+  nearbyIncidents: 'Nearby Incidents',
+  nearbyIncidentsDesc: 'Get alerts when security incidents are reported near your location',
+  emergencySituations: 'Emergency Situations',
+  emergencySituationsDesc: 'Receive critical emergency notifications and official warnings',
+  updates: 'App Updates',
+  updatesDesc: 'Get notifications about app updates and system maintenance',
+  
+  // Notification settings integration
+  notificationSettingsDesc: 'Configure detailed notification preferences by categories',
+  
+  // Permission status
+  permissionStatus: 'Permission Status',
+  geolocationPermission: 'Location Access',
+  geolocationActive: 'Active',
+  geolocationInactive: 'Not Active',
+  geolocationDesc: 'Required for incident alerts and safety features',
+  geolocationGranted: 'Location access granted',
+  geolocationDenied: 'Location access denied',
+  geolocationMessage: 'Location access is required for safety features',
+  geolocationError: 'Error requesting location access',
+  geolocationUnavailable: 'Location services unavailable',
+  
+  pushNotificationPermission: 'Push Notifications',
+  pushNotificationActive: 'Active', 
+  pushNotificationInactive: 'Not Active',
+  pushNotificationDesc: 'Required to receive safety alerts and updates',
+  pushNotificationGranted: 'Push notifications enabled',
+  pushNotificationDenied: 'Push notifications disabled',
+  pushNotificationMessage: 'Push notifications are required for safety alerts',
+  pushNotificationError: 'Error requesting notification permission',
+  
+  // Notification types
+  notificationTypes: 'Notification Types',
+  errorTitle: 'Error',
+
+  // Location settings
+  location: 'Location',
+  
+  // Notifications section
+  notifications: 'Notifications',
+  
+  // Missing translations
+  logoutSuccess: 'Logout Successful',
+  logoutMessage: 'You have been logged out successfully',
+  logoutError: 'Error during logout',
+  settingsUpdated: 'Settings Updated',
+  notificationsEnabled: 'Notifications enabled',
+  notificationsDisabled: 'Notifications disabled',
+  meters: 'meters',
+  cacheCleared: 'Cache Cleared',
+  cacheCleanedDesc: 'Application cache has been cleared successfully',
 }; 

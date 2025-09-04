@@ -95,13 +95,13 @@ const OnboardingFlow: React.FC = () => {
         return;
       }
 
-      // Используем ту же логику, что и в панели администратора "Тест Уведомлений"
-      const { testPushNotifications } = await import('@/services/testPushNotifications');
-      
       console.log('🔐 Setting up push notifications during onboarding...');
-      const result = await testPushNotifications();
       
-      if (result) {
+      // Используем PushNotificationService для корректного запроса разрешений
+      const { PushNotificationService } = await import('@/services/pushNotificationService');
+      const success = await PushNotificationService.getInstance().requestPermissionsAndInitialize();
+      
+      if (success) {
         console.log('✅ Push notifications setup successful during onboarding');
         setState(prev => ({
           ...prev,
@@ -129,58 +129,17 @@ const OnboardingFlow: React.FC = () => {
     }
   };
 
-  // Функция для генерации токена без отправки тестового уведомления
-  const generateTokenOnly = async (): Promise<boolean> => {
-    try {
-      const userId = await getCurrentUserId();
-      if (!userId) {
-        console.error('❌ User not authenticated during onboarding');
-        return false;
-      }
-
-      console.log('🔐 Generating push notification token during onboarding...');
-      
-      // Принудительно используем Android метод для мобильного приложения
-      const { getAndroidFCMToken, registerFCMToken } = await import('@/services/testPushNotifications');
-      
-      // Получаем токен напрямую через Android метод
-      const token = await getAndroidFCMToken();
-      
-      if (!token) {
-        console.error('❌ Failed to get Android FCM token during onboarding');
-        return false;
-      }
-      
-      console.log('✅ Android FCM token obtained during onboarding:', token.substring(0, 20) + '...');
-      
-      // Регистрируем токен в базе данных
-      const registered = await registerFCMToken(token);
-      
-      if (registered) {
-        console.log('✅ Push notification token registered successfully during onboarding');
-        return true;
-      } else {
-        console.error('❌ Failed to register push notification token during onboarding');
-        return false;
-      }
-    } catch (error) {
-      console.error('❌ Error generating push notification token:', error);
-      return false;
-    }
-  };
-
   const handleComplete = async () => {
     try {
-      // Генерируем токен перед завершением onboarding
-      console.log('🚀 Completing onboarding and generating token...');
-      await generateTokenOnly();
+      // Токен уже был автоматически сгенерирован при запросе разрешений на пуш-уведомления
+      console.log('🚀 Completing onboarding...');
       
       // Завершаем onboarding
       localStorage.setItem('onboarding_completed', 'true');
       navigate('/main');
     } catch (error) {
       console.error('❌ Error during onboarding completion:', error);
-      // Даже если генерация токена не удалась, завершаем onboarding
+      // Завершаем onboarding даже при ошибке
       localStorage.setItem('onboarding_completed', 'true');
       navigate('/main');
     }

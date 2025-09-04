@@ -53,7 +53,7 @@ export async function startBackgroundTracking(): Promise<void> {
 
     BackgroundGeolocation.on('location', async (location) => {
       console.log('Background location update:', location);
-      const userId = getCurrentUserId();
+      const userId = await getCurrentUserId();
       if (!userId) return;
 
       const position = { latitude: location.latitude, longitude: location.longitude };

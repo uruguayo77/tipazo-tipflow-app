@@ -115,20 +115,57 @@ export class PushNotificationService {
       }
 
       // Запрашиваем разрешения
+      console.log('🔐 Requesting push notification permissions...');
       const permissionResult = await PushNotifications.requestPermissions();
       
       if (permissionResult.receive !== 'granted') {
-        console.warn('Push-уведомления не разрешены');
+        console.warn('❌ Push notification permissions denied');
         return false;
       }
 
-      // После получения разрешений регистрируемся для получения токена
+      console.log('✅ Push notification permissions granted');
+
+      // КРИТИЧЕСКИ ВАЖНО: Настраиваем обработчики событий ДО регистрации
+      if (!this.isInitialized) {
+        console.log('🔧 Setting up push notification listeners...');
+        
+        // Обработчики событий
+        PushNotifications.addListener('registration', async (token) => {
+          console.log('🎫 Push registration success, token: ' + token.value);
+          try {
+            await this.saveFCMToken(token.value);
+            console.log('✅ FCM token saved successfully during onboarding');
+          } catch (error) {
+            console.error('❌ Error saving FCM token during onboarding:', error);
+          }
+        });
+
+        PushNotifications.addListener('registrationError', (error) => {
+          console.error('❌ Push registration error:', JSON.stringify(error));
+        });
+
+        PushNotifications.addListener('pushNotificationReceived', (notification) => {
+          console.log('📱 Push notification received:', notification);
+          this.handleReceivedNotification(notification);
+        });
+
+        PushNotifications.addListener('pushNotificationActionPerformed', (notification) => {
+          console.log('👆 Push notification action performed:', notification);
+          this.handleNotificationAction(notification);
+        });
+
+        this.isInitialized = true;
+        console.log('✅ Push notification listeners configured');
+      }
+
+      // После настройки обработчиков регистрируемся для получения токена
+      console.log('📝 Registering for push notifications...');
       await PushNotifications.register();
 
-      console.log('✅ Push permissions granted, waiting for token...');
+      console.log('✅ Push notifications setup completed - waiting for token generation');
       return true;
     } catch (error) {
-      console.error('❌ Ошибка запроса разрешений push-уведомлений:', error);
+      console.error('❌ Error in requestPermissionsAndInitialize:', error);
       return false;
     }
   }
@@ -167,10 +204,15 @@ export class PushNotificationService {
 
   private async saveFCMToken(token: string): Promise<void> {
     try {
-      const userId = getCurrentUserId();
-      if (!userId) throw new Error('No user ID');
+      const userId = await getCurrentUserId();
+      if (!userId) {
+        console.error('❌ No user ID available for FCM token save');
+        throw new Error('No user ID');
+      }
 
       const deviceType = Capacitor.getPlatform();
+      console.log(`💾 Saving FCM token for user ${userId} on ${deviceType} device...`);
+      
       const detector = AppInstallationDetector.getInstance();
       
       // Check if we need to force token regeneration (after reinstall)
@@ -182,6 +224,7 @@ export class PushNotificationService {
         detector.clearTokenRegenerationFlag();
         
         // Deactivate ALL old tokens for this user and device
+        console.log('🗑️ Deactivating all old tokens due to reinstallation...');
         await supabase
           .from('push_notification_tokens')
           .update({ is_active: false })
@@ -189,6 +232,7 @@ export class PushNotificationService {
           .eq('device_type', deviceType);
       } else {
         // Normal flow - check if token already exists
+        console.log('🔍 Checking for existing active token...');
         const { data: existingTokens, error: checkError } = await supabase
           .from('push_notification_tokens')
           .select('id, fcm_token')
@@ -198,7 +242,7 @@ export class PushNotificationService {
           .eq('is_active', true);
 
         if (checkError) {
-          console.error('Error checking existing tokens:', checkError);
+          console.error('❌ Error checking existing tokens:', checkError);
           return;
         }
 
@@ -208,9 +252,12 @@ export class PushNotificationService {
           detector.saveCurrentToken(token);
           return;
         }
+        
+        console.log('🆕 No existing active token found, will create new one');
       }
 
       // Деактивируем старые токены для этого устройства
+      console.log('🗑️ Deactivating old tokens for this device...');
       await supabase
         .from('push_notification_tokens')
         .update({ is_active: false })
@@ -219,6 +266,7 @@ export class PushNotificationService {
         .eq('is_active', true);
 
       // Добавляем новый токен в правильную таблицу
+      console.log('💾 Inserting new FCM token into database...');
       const { error: pushTokenError } = await supabase
         .from('push_notification_tokens')
         .insert({
@@ -228,12 +276,16 @@ export class PushNotificationService {
           is_active: true
         });
 
-      if (pushTokenError) throw pushTokenError;
+      if (pushTokenError) {
+        console.error('❌ Error inserting FCM token:', pushTokenError);
+        throw pushTokenError;
+      }
 
       // Save the token locally for future comparison
       detector.saveCurrentToken(token);
       
-      console.log('✅ FCM token saved successfully');
+      console.log(`✅ FCM token saved successfully in database for ${deviceType} device`);
+      console.log(`🎫 Token preview: ${token.substring(0, 20)}...`);
     } catch (error) {
       console.error('❌ Error saving FCM token:', error);
     }
@@ -371,7 +423,7 @@ export class PushNotificationService {
 
   async updateNotificationSettings(settings: any): Promise<void> {
     try {
-      const userId = getCurrentUserId();
+      const userId = await getCurrentUserId();
       if (!userId) throw new Error('No user ID');
 
       const { error } = await supabase

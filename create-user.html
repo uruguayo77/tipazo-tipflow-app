@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create User - RADAR</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <h1>Создание пользователя bb@bbbbb.cc</h1>
+    <div id="status">Готов к созданию пользователя...</div>
+    <button onclick="createUser()">Создать пользователя</button>
+    <button onclick="checkUser()">Проверить пользователя</button>
+
+    <script>
+        // Конфигурация Supabase
+        const supabaseUrl = 'https://yetjflxjxujdhemailxx.supabase.co';
+        // Anon key из Supabase Dashboard
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZxeGRxY3FzZWF3bXZmbWF5b2liIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTAwOTkxMDksImV4cCI6MjA2NTY3NTEwOX0.ao4bWJhCUUKUpHt7sLFFfUWqzgscuGlCa-kueEmIjKY';
+
+        const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+        async function createUser() {
+            const status = document.getElementById('status');
+            status.textContent = 'Создание пользователя...';
+
+            try {
+                const { data, error } = await supabase.auth.signUp({
+                    email: 'bb@bbbbb.cc',
+                    password: 'Asdqwe1@',
+                    options: {
+                        emailRedirectTo: window.location.origin
+                    }
+                });
+
+                if (error) {
+                    status.textContent = 'Ошибка: ' + error.message;
+                    console.error('Signup error:', error);
+                } else {
+                    status.textContent = 'Пользователь создан! Проверьте email для подтверждения.';
+                    console.log('User created:', data);
+                }
+            } catch (error) {
+                status.textContent = 'Ошибка: ' + error.message;
+                console.error('Error:', error);
+            }
+        }
+
+        async function checkUser() {
+            const status = document.getElementById('status');
+            status.textContent = 'Проверка пользователя...';
+
+            try {
+                // Для проверки пользователя нужен service role key
+                status.textContent = 'Для проверки откройте Supabase Dashboard → Authentication → Users';
+            } catch (error) {
+                status.textContent = 'Ошибка проверки: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -13,6 +13,38 @@ export interface Notification {
   metadata?: NotificationMetadata;
 }
 
+// Smart Notification для системы уведомлений RADAR
+export interface SmartNotification {
+  id: string;
+  type: 'zone_entry' | 'incident_nearby' | 'time_risk' | 'weather_risk' | 'crowd_density' | 'ai_prediction' | 'traffic_alert' | 'friend_request' | 'community' | 'emergency';
+  title: string;
+  message: string;
+  priority: 'low' | 'medium' | 'high' | 'urgent' | 'success';
+  location: {
+    lat: number;
+    lng: number;
+    address: string;
+  };
+  timestamp: Date;
+  actionRequired?: boolean;
+  suggestedActions?: string[];
+  aiConfidence?: number;
+  trafficData?: {
+    congestionLevel: string;
+    estimatedDelay: number;
+    distance: number;
+    alternativeRoute?: boolean;
+  };
+}
+
+// User Location для системы уведомлений
+export interface UserLocation {
+  lat: number;
+  lng: number;
+  timestamp?: number;
+  accuracy?: number;
+}
+
 export type NotificationType = 
   | 'comment'
   | 'like'
